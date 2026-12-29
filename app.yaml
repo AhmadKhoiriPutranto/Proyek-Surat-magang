@@ -1,0 +1,29 @@
+kind: wasmer.io/App.v0
+package: .
+
+env:
+  APP_NAME: SURMA
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_LOCALE: id
+  # Cegah cache config saat build dipakai saat aplikasi berjalan.
+  APP_CONFIG_CACHE: /tmp/laravel-config.php
+  LOG_CHANNEL: stderr
+  DB_CONNECTION: mysql
+  SESSION_DRIVER: database
+  SESSION_SECURE_COOKIE: "true"
+  CACHE_STORE: database
+  QUEUE_CONNECTION: sync
+  FILESYSTEM_DISK: local
+
+capabilities:
+  database:
+    engine: mysql
+
+locality:
+  regions:
+    - fr-roub1
+
+volumes:
+  - name: dokumen
+    mount: /app/storage/app/private
