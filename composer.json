@@ -41,6 +41,11 @@
             "npm install --ignore-scripts",
             "npm run build"
         ],
+        "wasmer:setup": [
+            "@php artisan config:clear",
+            "@php artisan migrate --force --env=production",
+            "@php artisan db:seed --force --env=production"
+        ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
