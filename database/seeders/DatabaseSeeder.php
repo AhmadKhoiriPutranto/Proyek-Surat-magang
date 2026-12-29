@@ -19,6 +19,13 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Di production, buat akun admin saja. Data contoh memakai password publik.
+        if (app()->isProduction()) {
+            $this->call(AdminSeeder::class);
+
+            return;
+        }
+
         // Ensure sample documents exist in private storage
         Storage::disk('local')->put('documents/sample-surat-pengantar.txt', "Contoh Dokumen Surat Pengantar Magang\nDigunakan sebagai data demonstrasi awal.");
         Storage::disk('local')->put('documents/sample-proposal-magang.txt', "Contoh Dokumen Proposal Magang\nDigunakan sebagai data demonstrasi awal.");
@@ -47,6 +54,48 @@ class DatabaseSeeder extends Seeder
         );
 
     
+
+        $mhs1 = User::updateOrCreate(
+            ['email' => 'budi@example.com'],
+            [
+                'name' => 'Budi Santoso',
+                'password' => Hash::make('mahasiswa12345'),
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+                'nim' => '2300000001',
+                'asal_instansi' => 'Universitas Indonesia',
+                'jurusan' => 'Teknik Informatika',
+                'no_hp' => '081200003333',
+            ]
+        );
+
+        $mhs2 = User::updateOrCreate(
+            ['email' => 'siti@example.com'],
+            [
+                'name' => 'Siti Contoh',
+                'password' => Hash::make('mahasiswa12345'),
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+                'nim' => '2300000002',
+                'asal_instansi' => 'Politeknik Negeri Jakarta',
+                'jurusan' => 'Administrasi Bisnis',
+                'no_hp' => '081200004444',
+            ]
+        );
+
+        $mhs3 = User::updateOrCreate(
+            ['email' => 'andi@example.com'],
+            [
+                'name' => 'Andi Pratama',
+                'password' => Hash::make('mahasiswa12345'),
+                'role' => 'mahasiswa',
+                'email_verified_at' => now(),
+                'nim' => '2300000003',
+                'asal_instansi' => 'SMKN 1 Jakarta',
+                'jurusan' => 'Teknik Komputer dan Jaringan',
+                'no_hp' => '081200005555',
+            ]
+        );
 
         // Application 1: Budi - Lulus Interview + Pengambilan Kartu Nama + Penilaian Kinerja
         $app1 = InternshipApplication::updateOrCreate(
