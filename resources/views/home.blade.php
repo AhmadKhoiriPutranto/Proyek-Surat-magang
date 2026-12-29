@@ -52,7 +52,7 @@
                             Sistem Pengajuan Surat Magang, Interview &amp; Penilaian Kinerja
                         </h1>
                         <p class="mt-2 text-sm text-blue-100/90">
-                            Akses terpisah untuk <strong class="text-white">Mahasiswa</strong> (login email / Google) dan <strong class="text-white">Admin &amp; Bagian Administrasi</strong>. Unggah lebih dari 2 dokumen persyaratan, pantau jadwal interview, info kelulusan &amp; kartu nama, serta nilai kinerja magang.
+                            Portal Website Untuk <strong class="text-white">Mahasiswa Dan Siswa SMK/SMA</strong> (login email / Google[Sedang dalam Perbaikan]) dan <strong class="text-white">Admin &amp; Bagian Administrasi</strong>. Unggah Surat-Surat yang mendukung dalam magang Anda &amp; serta mengecek dan mengambil kartu nama, serta nilai kinerja magang.
                         </p>
                     </div>
                     <div class="flex shrink-0 flex-col gap-2.5 sm:w-52">
