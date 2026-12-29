@@ -1,0 +1,224 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\InternshipApplication;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class SurmaWorkflowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_landing_page_and_separated_login_pages_render(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Portal Mahasiswa')->assertSee('Portal Admin');
+        $this->get('/login')->assertOk()->assertSee('Google');
+        $this->get('/register')->assertOk();
+        $this->get('/admin/login')->assertOk()->assertSee('Portal Login Internal');
+    }
+
+    public function test_separated_authentication_blocks_wrong_portal(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'password' => bcrypt('secret123')]);
+        $mhs = User::factory()->create(['role' => 'mahasiswa', 'password' => bcrypt('secret123')]);
+
+        $this->post('/login', ['email' => $admin->email, 'password' => 'secret123'])
+            ->assertSessionHasErrors('email');
+
+        $this->post('/admin/login', ['email' => $mhs->email, 'password' => 'secret123'])
+            ->assertSessionHasErrors('email');
+
+        $this->post('/admin/login', ['email' => $admin->email, 'password' => 'secret123'])
+            ->assertRedirect('/admin/dashboard');
+
+        $this->post('/logout');
+
+        $this->post('/login', ['email' => $mhs->email, 'password' => 'secret123'])
+            ->assertRedirect('/dashboard');
+    }
+
+    public function test_google_oauth_handles_unconfigured_state_gracefully(): void
+    {
+        config()->set('services.google.client_id', null);
+        config()->set('services.google.client_secret', null);
+
+        $this->get('/auth/google')
+            ->assertRedirect('/login')
+            ->assertSessionHas('warning');
+    }
+
+    public function test_full_internship_flow_with_multiple_documents_interview_followup_and_evaluation(): void
+    {
+        Storage::fake('local');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $staf = User::factory()->create(['role' => 'administrasi']);
+        $mhs = User::factory()->create(['role' => 'mahasiswa', 'asal_instansi' => 'ITB']);
+
+        // Mahasiswa submits application with 3 documents (>2 documents!)
+        $response = $this->actingAs($mhs)->post('/pengajuan', [
+            'nama_lengkap' => 'Rani Dewi',
+            'nim' => '13521001',
+            'asal_instansi' => 'ITB',
+            'jurusan' => 'Teknik Informatika',
+            'tempat_magang' => 'Divisi TI',
+            'posisi_magang' => 'Software Engineer Intern',
+            'tanggal_mulai' => '2027-01-10',
+            'tanggal_selesai' => '2027-04-10',
+            'documents' => [
+                [
+                    'jenis_dokumen' => 'surat_pengantar',
+                    'nama_dokumen' => 'Surat Pengantar Kampus',
+                    'file' => UploadedFile::fake()->create('pengantar.pdf', 120, 'application/pdf'),
+                ],
+                [
+                    'jenis_dokumen' => 'proposal',
+                    'nama_dokumen' => 'Proposal Magang',
+                    'file' => UploadedFile::fake()->create('proposal.pdf', 180, 'application/pdf'),
+                ],
+                [
+                    'jenis_dokumen' => 'cv',
+                    'nama_dokumen' => 'Curriculum Vitae',
+                    'file' => UploadedFile::fake()->create('cv.pdf', 90, 'application/pdf'),
+                ],
+            ],
+        ]);
+
+        $app = InternshipApplication::firstOrFail();
+        $response->assertRedirect(route('pengajuan.show', $app));
+        $this->assertCount(3, $app->documents);
+
+        // Mahasiswa can also add a 4th document later
+        $this->actingAs($mhs)->post(route('pengajuan.dokumen.store', $app), [
+            'documents' => [
+                [
+                    'jenis_dokumen' => 'transkrip',
+                    'nama_dokumen' => 'Transkrip Nilai',
+                    'file' => UploadedFile::fake()->create('transkrip.pdf', 100, 'application/pdf'),
+                ],
+            ],
+        ])->assertRedirect();
+
+        $this->assertCount(4, $app->fresh()->documents);
+
+        // Staff administrasi approves file structure & all documents
+        $this->actingAs($staf)->post(route('admin.pengajuan.persetujuan', $app), [
+            'status_persetujuan_berkas' => 'disetujui',
+            'catatan_berkas' => 'Semua 4 dokumen lengkap dan valid.',
+            'approve_all_documents' => 1,
+        ])->assertRedirect();
+
+        $this->assertSame('disetujui', $app->fresh()->status_persetujuan_berkas);
+        $this->assertSame('berkas_disetujui', $app->fresh()->status);
+        $this->assertSame(4, $app->documents()->where('status', 'disetujui')->count());
+
+        // Administrasi cannot access admin-only staff user management
+        $this->actingAs($staf)->get('/admin/pengguna')->assertRedirect('/admin/dashboard');
+
+        // Admin schedules interview
+        $this->actingAs($admin)->post(route('admin.pengajuan.interview', $app), [
+            'tanggal_interview' => '2027-01-05',
+            'waktu_mulai' => '10:00',
+            'waktu_selesai' => '11:00',
+            'metode' => 'online',
+            'lokasi_atau_link' => 'https://meet.google.com/abc-defg-hij',
+            'pewawancara' => 'Kepala Divisi TI',
+            'status' => 'terjadwal',
+        ])->assertRedirect();
+
+        $this->assertSame('interview_terjadwal', $app->fresh()->status);
+
+        // Admin declares Lulus + follow-up info (Pengambilan Kartu Nama)
+        $this->actingAs($admin)->post(route('admin.pengajuan.keputusan', $app), [
+            'hasil_interview' => 'lulus',
+            'status_aplikasi' => 'lulus_interview',
+            'catatan_hasil_interview' => 'Sangat baik.',
+            'info_tindak_lanjut_judul' => 'Pengambilan Kartu Nama',
+            'info_tindak_lanjut' => 'Silakan mengambil Kartu Nama di Ruang SDM.',
+            'lokasi_tindak_lanjut' => 'Gedung A Lt. 2',
+            'pic_tindak_lanjut' => 'Ibu Rina',
+        ])->assertRedirect();
+
+        // Admin inputs performance evaluation
+        $this->actingAs($admin)->post(route('admin.penilaian.store', $app), [
+            'periode_penilaian' => 'Akhir Magang',
+            'nilai_kedisiplinan' => 90,
+            'nilai_kompetensi' => 88,
+            'nilai_kerjasama' => 92,
+            'nilai_komunikasi' => 86,
+            'nilai_inisiatif' => 88,
+            'nilai_kualitas_kerja' => 90,
+            'status_kelulusan' => 'sangat_baik',
+            'catatan_mentor' => 'Kinerja luar biasa.',
+            'is_published' => 1,
+        ])->assertRedirect(route('admin.penilaian.index'));
+
+        // Student dashboard immediately shows BOTH follow-up announcement AND performance evaluation!
+        $this->actingAs($mhs)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Pengambilan Kartu Nama')
+            ->assertSee('Penilaian Kinerja Internship')
+            ->assertSee('89.00')
+            ->assertSee('Predikat A');
+    }
+
+    public function test_role_guard_redirects_mahasiswa_away_from_admin_backend(): void
+    {
+        $mhs = User::factory()->create(['role' => 'mahasiswa']);
+        $this->actingAs($mhs)->get('/admin/dashboard')->assertRedirect('/dashboard');
+    }
+
+    public function test_public_internship_schedule_renders_without_leaking_private_data(): void
+    {
+        $mhs = User::factory()->create([
+            'role' => 'mahasiswa',
+            'email' => 'rahasia@example.com',
+        ]);
+
+        $app = InternshipApplication::create([
+            'user_id' => $mhs->id,
+            'nomor_pengajuan' => 'SRM-2026-9999',
+            'nama_lengkap' => 'Dewi Kartika',
+            'nim' => '99887766',
+            'asal_instansi' => 'Universitas Gadjah Mada',
+            'no_hp' => '081999888777',
+            'tempat_magang' => 'Divisi Humas',
+            'posisi_magang' => 'Public Relations Intern',
+            'tanggal_mulai' => '2027-02-01',
+            'tanggal_selesai' => '2027-05-01',
+            'status' => 'magang_aktif',
+            'status_persetujuan_berkas' => 'disetujui',
+            'hasil_interview' => 'lulus',
+        ]);
+
+        $app->interviews()->create([
+            'tanggal_interview' => '2027-01-20',
+            'waktu_mulai' => '09:30',
+            'metode' => 'online',
+            'lokasi_atau_link' => 'https://meet.google.com/rahasia-xyz-123',
+            'status' => 'terjadwal',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Kalender Jadwal Magang')
+            ->assertSee('Jadwal Mahasiswa Magang')
+            ->assertSee('Dewi Kartika')
+            ->assertDontSee('081999888777')
+            ->assertDontSee('rahasia@example.com')
+            ->assertDontSee('https://meet.google.com/rahasia-xyz-123');
+
+        $this->get('/jadwal-magang?q=Dewi')
+            ->assertOk()
+            ->assertSee('Kalender Jadwal Magang')
+            ->assertSee('Dewi Kartika')
+            ->assertSee('Universitas Gadjah Mada')
+            ->assertSee('Divisi Humas')
+            ->assertDontSee('081999888777')
+            ->assertDontSee('https://meet.google.com/rahasia-xyz-123');
+    }
+}
