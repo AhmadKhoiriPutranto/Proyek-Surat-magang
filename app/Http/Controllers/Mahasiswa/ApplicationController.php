@@ -53,7 +53,7 @@ class ApplicationController extends Controller
             'documents' => ['required', 'array', 'min:1'],
             'documents.*.jenis_dokumen' => ['required', 'string', 'in:'.implode(',', array_keys(ApplicationDocument::jenisOptions()))],
             'documents.*.nama_dokumen' => ['required', 'string', 'max:255'],
-            'documents.*.file' => ['required', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
+            'documents.*.file' => ['required', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,svg', 'max:5120'],
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
             'asal_instansi.required' => 'Asal sekolah/universitas wajib diisi.',
@@ -61,7 +61,7 @@ class ApplicationController extends Controller
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
             'documents.required' => 'Minimal unggah 1 dokumen persyaratan.',
             'documents.*.file.required' => 'Setiap baris dokumen wajib memilih file.',
-            'documents.*.file.mimes' => 'Format file yang diizinkan: PDF, DOC, DOCX, JPG, JPEG, PNG.',
+            'documents.*.file.mimes' => 'Format file yang diizinkan: PDF, DOCX, PNG, SVG (serta DOC, JPG, JPEG).',
             'documents.*.file.max' => 'Ukuran maksimal tiap file adalah 5 MB.',
         ]);
 
@@ -157,9 +157,9 @@ class ApplicationController extends Controller
             'documents' => ['required', 'array', 'min:1'],
             'documents.*.jenis_dokumen' => ['required', 'string', 'in:'.implode(',', array_keys(ApplicationDocument::jenisOptions()))],
             'documents.*.nama_dokumen' => ['required', 'string', 'max:255'],
-            'documents.*.file' => ['required', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
+            'documents.*.file' => ['required', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,svg', 'max:5120'],
         ], [
-            'documents.*.file.mimes' => 'Format file harus PDF, DOC, DOCX, JPG, JPEG, atau PNG.',
+            'documents.*.file.mimes' => 'Format file yang diizinkan: PDF, DOCX, PNG, SVG (serta DOC, JPG, JPEG).',
             'documents.*.file.max' => 'Ukuran maksimal tiap file adalah 5 MB.',
         ]);
 
@@ -249,19 +249,26 @@ class ApplicationController extends Controller
             'png' => 'image/png',
             'gif' => 'image/gif',
             'webp' => 'image/webp',
+            'svg' => 'image/svg+xml',
             'txt' => 'text/plain; charset=utf-8',
             default => $document->mime_type ?: 'application/octet-stream',
         };
 
-        $inlineExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'txt'];
+        $inlineExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'txt'];
         $disposition = in_array($ext, $inlineExtensions, true) ? 'inline' : 'attachment';
         $safeName = str_replace(['"', "\r", "\n"], '', $document->original_name);
 
-        return response()->file($fullPath, [
+        $headers = [
             'Content-Type' => $mime,
             'Content-Disposition' => $disposition.'; filename="'.$safeName.'"',
             'X-Content-Type-Options' => 'nosniff',
-        ]);
+        ];
+
+        if ($ext === 'svg') {
+            $headers['Content-Security-Policy'] = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
+        }
+
+        return response()->file($fullPath, $headers);
     }
 
     public function downloadDocument(Request $request, ApplicationDocument $document): StreamedResponse

@@ -66,7 +66,7 @@
         downloadEl.href = downloadUrl;
         bodyEl.innerHTML = '';
 
-        const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+        const isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext);
         const isInlineDoc = ['pdf', 'txt'].includes(ext);
 
         if (isImage) {

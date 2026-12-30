@@ -288,4 +288,58 @@ class SurmaWorkflowTest extends TestCase
         $this->actingAs($owner)->get(route('dokumen.preview', $doc))->assertOk();
         $this->actingAs($other)->get(route('dokumen.preview', $doc))->assertForbidden();
     }
+
+    public function test_unified_sidebar_and_professional_document_upload_with_svg_support(): void
+    {
+        Storage::fake('local');
+
+        $mhs = User::factory()->create(['role' => 'mahasiswa']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($mhs)->get(route('pengajuan.create'))
+            ->assertOk()
+            ->assertSee('Anda bisa tambahkan Surat pengantar Dari kampus/SMK/SMA, Surat persetujuan magang, MoA Dari instansi anda dengan file maksimal 5 Mb Dan dalam tipe PDF, Docx, PNG, SVG.')
+            ->assertSee('Surat Persetujuan Magang')
+            ->assertSee('MoA dari Instansi')
+            ->assertDontSee('w-14 shrink-0');
+
+        $svgContent = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>';
+        $svgFile = UploadedFile::fake()->createWithContent('moa-instansi.svg', $svgContent);
+
+        $response = $this->actingAs($mhs)->post('/pengajuan', [
+            'nama_lengkap' => 'Siti Aminah',
+            'asal_instansi' => 'Universitas Pancasila',
+            'tempat_magang' => 'Divisi SDM',
+            'tanggal_mulai' => '2027-02-01',
+            'tanggal_selesai' => '2027-05-01',
+            'documents' => [
+                [
+                    'jenis_dokumen' => 'surat_pengantar',
+                    'nama_dokumen' => 'Surat Pengantar Kampus',
+                    'file' => UploadedFile::fake()->create('pengantar.pdf', 100, 'application/pdf'),
+                ],
+                [
+                    'jenis_dokumen' => 'surat_persetujuan_magang',
+                    'nama_dokumen' => 'Surat Persetujuan Magang',
+                    'file' => UploadedFile::fake()->create('persetujuan.png', 100, 'image/png'),
+                ],
+                [
+                    'jenis_dokumen' => 'moa',
+                    'nama_dokumen' => 'MoA dari Instansi',
+                    'file' => $svgFile,
+                ],
+            ],
+        ]);
+
+        $app = InternshipApplication::firstOrFail();
+        $response->assertRedirect(route('pengajuan.show', $app));
+        $this->assertCount(3, $app->documents);
+
+        $moaDoc = $app->documents()->where('jenis_dokumen', 'moa')->firstOrFail();
+        $preview = $this->actingAs($admin)->get(route('dokumen.preview', $moaDoc));
+        $preview->assertOk();
+        $this->assertStringContainsString('image/svg+xml', (string) $preview->headers->get('Content-Type'));
+        $this->assertStringContainsString('sandbox', (string) $preview->headers->get('Content-Security-Policy'));
+        $this->assertSame('nosniff', $preview->headers->get('X-Content-Type-Options'));
+    }
 }

@@ -35,7 +35,9 @@ class ApplicationDocument extends Model
     public static function jenisOptions(): array
     {
         return [
-            'surat_pengantar' => 'Surat Pengantar Kampus/Sekolah',
+            'surat_pengantar' => 'Surat Pengantar Kampus/SMK/SMA',
+            'surat_persetujuan_magang' => 'Surat Persetujuan Magang',
+            'moa' => 'MoA dari Instansi',
             'proposal' => 'Proposal Magang',
             'cv' => 'Curriculum Vitae (CV)',
             'transkrip' => 'Transkrip Nilai',

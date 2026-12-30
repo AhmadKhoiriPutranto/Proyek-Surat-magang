@@ -119,13 +119,15 @@
         <!-- Upload Additional Documents -->
         <div class="mt-6 border-t border-[#2e3248] pt-5">
             <h3 class="text-sm font-bold text-white">Tambah Dokumen Tambahan / Revisi</h3>
-            <p class="mb-3 text-xs text-slate-400">Anda dapat mengunggah dokumen tambahan kapan saja jika diminta oleh Admin/Administrasi.</p>
+            <p class="mb-3 mt-0.5 text-xs leading-relaxed text-slate-300">
+                Anda bisa tambahkan Surat pengantar Dari kampus/SMK/SMA, Surat persetujuan magang, MoA Dari instansi anda dengan file maksimal 5 Mb Dan dalam tipe PDF, Docx, PNG, SVG.
+            </p>
 
             <form action="{{ route('pengajuan.dokumen.store', $application) }}" method="POST" enctype="multipart/form-data" class="space-y-3">
                 @csrf
-                <div class="grid items-end gap-3 rounded-xl border border-dashed border-[#3b4060] bg-[#191b28] p-4 sm:grid-cols-12">
+                <div class="grid items-end gap-3.5 rounded-xl border border-dashed border-[#3b4060] bg-[#191b28] p-4 sm:grid-cols-12">
                     <div class="sm:col-span-4">
-                        <label class="mb-1 block text-xs font-semibold text-slate-300">Jenis Dokumen</label>
+                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Jenis Dokumen</label>
                         <select name="documents[0][jenis_dokumen]" required class="neo-input py-2 text-xs">
                             @foreach ($jenisOptions as $val => $label)
                                 <option value="{{ $val }}">{{ $label }}</option>
@@ -133,13 +135,13 @@
                         </select>
                     </div>
                     <div class="sm:col-span-4">
-                        <label class="mb-1 block text-xs font-semibold text-slate-300">Nama Dokumen</label>
-                        <input type="text" name="documents[0][nama_dokumen]" required placeholder="Contoh: Transkrip Nilai Terbaru" class="neo-input py-2 text-xs">
+                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Nama Dokumen</label>
+                        <input type="text" name="documents[0][nama_dokumen]" required placeholder="Contoh: MoA dari Instansi" class="neo-input py-2 text-xs">
                     </div>
                     <div class="sm:col-span-4">
-                        <label class="mb-1 block text-xs font-semibold text-slate-300">File (maks. 5 MB)</label>
-                        <input type="file" name="documents[0][file]" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required
-                               class="w-full text-xs text-slate-400 file:mr-2 file:rounded-lg file:border-0 file:bg-[#2753c7] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white">
+                        <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-400">File (maks. 5 MB)</label>
+                        <input type="file" name="documents[0][file]" accept=".pdf,.docx,.png,.svg,.doc,.jpg,.jpeg" required
+                               class="w-full text-xs text-slate-400 file:mr-2 file:rounded-lg file:border-0 file:bg-[#2753c7] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#3468e8]">
                     </div>
                 </div>
                 <button type="submit" class="neo-btn-primary text-xs">Unggah Dokumen Tambahan</button>

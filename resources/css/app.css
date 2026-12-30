@@ -319,6 +319,45 @@ html[data-theme="light"] .neo-body .bg-\[\#272a3e\] {
     background-color: #eef2f8;
 }
 
+html[data-theme="light"] .neo-body .doc-dropzone {
+    background-color: #ffffff;
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .neo-body .doc-dropzone:hover {
+    border-color: #2563eb;
+    background-color: #f8fafc;
+}
+
+html[data-theme="light"] .neo-body .doc-dropzone.bg-emerald-500\/10 {
+    background-color: #ecfdf5;
+    border-color: #10b981;
+}
+
+html[data-theme="light"] .neo-body .hover\:border-\[\#464d73\]:hover {
+    border-color: #94a3b8;
+}
+
+html[data-theme="light"] .neo-body .ring-\[\#3c4263\] {
+    --tw-ring-color: #cbd5e1;
+}
+
+html[data-theme="light"] .neo-body .border-\[\#464d73\] {
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .neo-body .border-\[\#323650\] {
+    border-color: #dce3ee;
+}
+
+/* Keep crisp white icons inside colored sidebar icon badges in Light Mode */
+html[data-theme="light"] .neo-body aside .bg-indigo-600\/80,
+html[data-theme="light"] .neo-body aside .bg-amber-500\/90,
+html[data-theme="light"] .neo-body aside .bg-teal-600,
+html[data-theme="light"] .neo-body aside .bg-violet-600 {
+    color: #ffffff;
+}
+
 html[data-theme="light"] .neo-body .bg-\[\#1d2952\],
 html[data-theme="light"] .neo-body .bg-\[\#1e2b55\],
 html[data-theme="light"] .neo-body .bg-\[\#1f2d59\],

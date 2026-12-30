@@ -21,8 +21,7 @@
     <div class="flex min-h-screen flex-col">
         <!-- NEOSIAK-style Top Navbar -->
         <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#2b2e43] bg-[#1b1d2b] px-3 sm:px-5">
-            <div class="flex items-center gap-3 sm:gap-6">
-                <!-- Brand Logo (stylized bold yellow/white italic like NEO SIAK) -->
+            <div class="flex items-center gap-3 sm:gap-5">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
                     @include('partials.brand-logo', ['size' => 'h-9 w-9'])
                     <div class="leading-none">
@@ -35,7 +34,6 @@
                     </div>
                 </a>
 
-                <!-- Sidebar Toggle Button -->
                 <button type="button" onclick="toggleMhsSidebar()"
                         class="flex h-9 w-9 items-center justify-center rounded-lg border border-[#343852] bg-[#232639] text-slate-300 transition hover:bg-[#2c3048] hover:text-white"
                         aria-label="Toggle Menu">
@@ -49,7 +47,6 @@
                 </span>
             </div>
 
-            <!-- Right Controls -->
             <div class="flex items-center gap-2.5">
                 @if (auth()->user()->hasGoogleConnected())
                     <span class="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300 sm:inline-flex">
@@ -84,72 +81,52 @@
             <!-- Mobile Backdrop -->
             <div id="mhs-backdrop" class="fixed inset-0 z-30 hidden bg-black/60 backdrop-blur-xs lg:hidden" onclick="toggleMhsSidebar()"></div>
 
-            <!-- Narrow Left Quick-Icon Rail (like social bar in NEOSIAK screenshot) -->
-            <aside class="hidden w-14 shrink-0 flex-col items-center gap-3 border-r border-[#272a3e] bg-[#161826] py-5 lg:flex">
-                <a href="{{ route('home') }}" title="Beranda Surma"
-                   class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2555cc] text-white transition hover:brightness-110">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10" />
-                    </svg>
-                </a>
-                <a href="{{ route('pengajuan.create') }}" title="Buat Pengajuan Baru"
-                   class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-pink-500 to-rose-500 text-white transition hover:brightness-110">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                </a>
-                <a href="{{ route('dokumen.index') }}" title="Dokumen & Surat"
-                   class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#26293d] text-slate-200 transition hover:bg-[#323650]">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                    </svg>
-                </a>
-                <a href="{{ route('interview.index') }}" title="Jadwal Interview"
-                   class="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600/90 text-white transition hover:brightness-110">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                </a>
-                <a href="{{ route('penilaian.index') }}" title="Penilaian Kinerja"
-                   class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 text-white transition hover:brightness-110">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                    </svg>
-                </a>
-                <a href="{{ route('profil') }}" title="Profil & Google"
-                   class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#26293d] text-slate-200 transition hover:bg-[#323650]">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                </a>
-            </aside>
-
-            <!-- Main Dark Sidebar Navigation -->
-            <aside id="mhs-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-60 -translate-x-full flex-col border-r border-[#2a2d42] bg-[#1b1d2b] pt-16 transition-transform duration-200 lg:static lg:w-56 lg:translate-x-0 lg:pt-0">
+            <!-- Unified Single Sidebar (merged rail icons + navigation labels) -->
+            <aside id="mhs-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-[#2a2d42] bg-[#1b1d2b] pt-16 transition-transform duration-200 lg:static lg:translate-x-0 lg:pt-0">
                 <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 text-[13.5px] font-medium">
                     @php
                         $navItems = [
-                            ['route' => 'dashboard', 'match' => 'dashboard', 'label' => 'Dasbor', 'icon' => 'M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10'],
-                            ['route' => 'pengajuan.index', 'match' => 'pengajuan.index', 'label' => 'Pengajuan Magang', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
-                            ['route' => 'pengajuan.create', 'match' => 'pengajuan.create', 'label' => 'Ajukan Surat Baru', 'icon' => 'M12 4.5v15m7.5-7.5h-15'],
-                            ['route' => 'dokumen.index', 'match' => 'dokumen.*', 'label' => 'Dokumen & Surat', 'icon' => 'M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z'],
-                            ['route' => 'interview.index', 'match' => 'interview.*', 'label' => 'Jadwal Interview', 'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
-                            ['route' => 'penilaian.index', 'match' => 'penilaian.*', 'label' => 'Penilaian Kinerja', 'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
-                            ['route' => 'jadwal.magang', 'match' => 'jadwal.magang', 'label' => 'Kalender Magang', 'icon' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
-                            ['route' => 'profil', 'match' => 'profil*', 'label' => 'Profil & Google', 'icon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
+                            ['route' => 'dashboard', 'match' => 'dashboard', 'label' => 'Dasbor', 'color' => 'bg-[#2555cc] text-white', 'icon' => 'M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10'],
+                            ['route' => 'pengajuan.index', 'match' => ['pengajuan.index', 'pengajuan.show'], 'label' => 'Pengajuan Magang', 'color' => 'bg-indigo-600/80 text-white', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+                            ['route' => 'pengajuan.create', 'match' => 'pengajuan.create', 'label' => 'Ajukan Surat Baru', 'color' => 'bg-gradient-to-br from-pink-500 to-rose-500 text-white', 'icon' => 'M12 4.5v15m7.5-7.5h-15'],
+                            ['route' => 'dokumen.index', 'match' => 'dokumen.*', 'label' => 'Dokumen & Surat', 'color' => 'bg-amber-500/90 text-white', 'icon' => 'M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z'],
+                            ['route' => 'interview.index', 'match' => 'interview.*', 'label' => 'Jadwal Interview', 'color' => 'bg-red-600/90 text-white', 'icon' => 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z'],
+                            ['route' => 'penilaian.index', 'match' => 'penilaian.*', 'label' => 'Penilaian Kinerja', 'color' => 'bg-sky-600 text-white', 'icon' => 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z'],
+                            ['route' => 'jadwal.magang', 'match' => 'jadwal.magang', 'label' => 'Kalender Magang', 'color' => 'bg-teal-600 text-white', 'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
+                            ['route' => 'profil', 'match' => 'profil*', 'label' => 'Profil & Google', 'color' => 'bg-violet-600 text-white', 'icon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
                         ];
                     @endphp
 
+                    <div class="px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Menu Mahasiswa</div>
+
                     @foreach ($navItems as $item)
-                        @php $active = request()->routeIs($item['match']); @endphp
+                        @php
+                            $patterns = is_array($item['match']) ? $item['match'] : [$item['match']];
+                            $active = request()->routeIs(...$patterns);
+                        @endphp
                         <a href="{{ route($item['route']) }}"
-                           class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ $active ? 'bg-[#26293d] text-white' : 'text-slate-400 hover:bg-[#232639] hover:text-slate-100' }}">
-                            <svg class="h-[18px] w-[18px] shrink-0 {{ $active ? 'text-white' : 'text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
-                            </svg>
-                            <span>{{ $item['label'] }}</span>
+                           class="group flex items-center gap-3 rounded-xl px-2.5 py-2 transition {{ $active ? 'bg-[#26293d] text-white ring-1 ring-inset ring-[#3c4263]' : 'text-slate-400 hover:bg-[#232639] hover:text-slate-100' }}">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition {{ $active ? $item['color'].' shadow-sm' : 'bg-[#24273b] text-slate-400 group-hover:text-white' }}">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
+                                </svg>
+                            </span>
+                            <span class="truncate">{{ $item['label'] }}</span>
                         </a>
                     @endforeach
+
+                    <div class="pt-3">
+                        <div class="mb-1.5 border-t border-[#2a2d42] pt-3 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Pintasan</div>
+                        <a href="{{ route('home') }}"
+                           class="group flex items-center gap-3 rounded-xl px-2.5 py-2 text-slate-400 transition hover:bg-[#232639] hover:text-slate-100">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#24273b] text-slate-400 group-hover:text-white">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                                </svg>
+                            </span>
+                            <span class="truncate">Halaman Utama</span>
+                        </a>
+                    </div>
                 </nav>
 
                 <div class="border-t border-[#2a2d42] p-3.5">
@@ -178,7 +155,7 @@
         </div>
     </div>
 
-    <!-- Floating Purple Help Button (exact NEOSIAK touch) -->
+    <!-- Floating Purple Help Button -->
     <a href="{{ route('profil') }}"
        class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 rounded-full bg-[#7c3aed] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-950/50 transition hover:bg-[#6d28d9]">
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
