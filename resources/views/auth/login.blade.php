@@ -12,7 +12,7 @@
         <div class="neo-banner flex flex-col justify-between p-7 text-white md:col-span-5 sm:p-9">
             <div>
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#facc15]/85 bg-[#131520] text-sm font-black text-[#facc15]">S</span>
+                    @include('partials.brand-logo', ['size' => 'h-10 w-10'])
                     <div class="leading-none">
                         <div class="text-xl font-black italic tracking-tight">
                             <span class="text-[#facc15]">SUR</span><span class="text-white">MA</span>

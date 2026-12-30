@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard Mahasiswa') — Surma</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <script>
         (function () {
             try {
@@ -23,9 +24,7 @@
             <div class="flex items-center gap-3 sm:gap-6">
                 <!-- Brand Logo (stylized bold yellow/white italic like NEO SIAK) -->
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#facc15]/80 bg-[#131520] text-sm font-black text-[#facc15] shadow-sm">
-                        S
-                    </span>
+                    @include('partials.brand-logo', ['size' => 'h-9 w-9'])
                     <div class="leading-none">
                         <div class="text-lg font-black italic tracking-tight">
                             <span class="text-[#facc15]">SUR</span><span class="text-white">MA</span>

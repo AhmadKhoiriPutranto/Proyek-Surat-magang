@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin Panel') — Surma</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <script>
         (function () {
             try {
@@ -24,8 +25,8 @@
         <!-- Classic Dark Enterprise Sidebar (Tabler Dark Navbar style) -->
         <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-60 -translate-x-full flex-col bg-[#182433] text-slate-300 transition-transform duration-200 lg:static lg:translate-x-0">
             <div class="flex h-14 items-center gap-2.5 border-b border-white/10 px-4">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2">
-                    <span class="flex h-7 w-7 items-center justify-center rounded bg-[#206bc4] text-xs font-bold text-white">S</span>
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
+                    @include('partials.brand-logo', ['size' => 'h-8 w-8'])
                     <div class="leading-tight">
                         <div class="text-sm font-bold text-white">SURMA</div>
                         <div class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Backend &amp; Admin</div>

@@ -10,7 +10,7 @@
     <div class="w-full max-w-sm overflow-hidden rounded-2xl border border-[#2e3248] bg-[#212334] shadow-2xl">
         <div class="border-b border-[#2e3248] bg-[#181a28] px-6 py-5 text-center">
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#facc15]/85 bg-[#131520] text-sm font-black text-[#facc15]">S</span>
+                @include('partials.brand-logo', ['size' => 'h-9 w-9'])
                 <div class="text-left leading-none">
                     <div class="text-lg font-black italic tracking-tight">
                         <span class="text-[#facc15]">SUR</span><span class="text-white">MA</span>

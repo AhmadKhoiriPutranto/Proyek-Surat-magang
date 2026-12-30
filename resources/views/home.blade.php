@@ -8,9 +8,7 @@
     <header class="sticky top-0 z-30 border-b border-[#2b2e43] bg-[#1b1d2b]/95 backdrop-blur-md">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#facc15]/80 bg-[#131520] text-sm font-black text-[#facc15]">
-                    S
-                </span>
+                @include('partials.brand-logo', ['size' => 'h-9 w-9'])
                 <div class="leading-none">
                     <div class="text-lg font-black italic tracking-tight">
                         <span class="text-[#facc15]">SUR</span><span class="text-white">MA</span>
