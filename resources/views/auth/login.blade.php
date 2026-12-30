@@ -3,7 +3,10 @@
 @section('title', 'Login Mahasiswa — Surma')
 
 @section('content')
-<div class="flex min-h-screen items-center justify-center px-4 py-10">
+<div class="relative flex min-h-screen items-center justify-center px-4 py-10">
+    <div class="fixed right-4 top-4 z-30">
+        @include('partials.theme-toggle', ['variant' => 'neo', 'compact' => false])
+    </div>
     <div class="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-[#2e3248] bg-[#212334] shadow-2xl md:grid-cols-12">
         <!-- Left Brand Panel (NEOSIAK Royal Blue Gradient) -->
         <div class="neo-banner flex flex-col justify-between p-7 text-white md:col-span-5 sm:p-9">

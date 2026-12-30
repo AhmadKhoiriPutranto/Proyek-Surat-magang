@@ -3,7 +3,10 @@
 @section('title', 'Daftar Mahasiswa — Surma')
 
 @section('content')
-<div class="flex min-h-screen items-center justify-center px-4 py-10">
+<div class="relative flex min-h-screen items-center justify-center px-4 py-10">
+    <div class="fixed right-4 top-4 z-30">
+        @include('partials.theme-toggle', ['variant' => 'neo', 'compact' => false])
+    </div>
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-[#2e3248] bg-[#212334] shadow-2xl">
         <div class="neo-banner flex items-center justify-between px-6 py-5">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">

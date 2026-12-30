@@ -21,10 +21,11 @@
                 </div>
             </a>
 
-            <nav class="flex items-center gap-2 sm:gap-3">
+            <nav class="flex items-center gap-2 sm:gap-2.5">
                 <a href="{{ route('jadwal.magang') }}" class="hidden rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-[#272a3e] hover:text-white sm:inline-flex">
                     Jadwal Magang
                 </a>
+                @include('partials.theme-toggle', ['variant' => 'neo', 'compact' => false])
                 @auth
                     @if (auth()->user()->isStaff())
                         <a href="{{ route('admin.dashboard') }}" class="neo-btn-purple">Panel Admin</a>

@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard Mahasiswa') — Surma</title>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('surma-theme');
+                document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="neo-body min-h-screen">
@@ -41,13 +51,15 @@
             </div>
 
             <!-- Right Controls -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5">
                 @if (auth()->user()->hasGoogleConnected())
                     <span class="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300 sm:inline-flex">
                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
                         Google Terhubung
                     </span>
                 @endif
+
+                @include('partials.theme-toggle', ['variant' => 'neo', 'compact' => false])
 
                 <a href="{{ route('jadwal.magang') }}" title="Jadwal & Kalender Magang Publik"
                    class="flex h-9 w-9 items-center justify-center rounded-full border border-[#323650] bg-[#232639] text-slate-300 transition hover:bg-[#2d314a] hover:text-white">

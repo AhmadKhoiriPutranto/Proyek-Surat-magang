@@ -4,9 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin Panel') — Surma</title>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('surma-theme');
+                document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#f4f6f9] text-slate-800">
+<body class="tb-body min-h-screen bg-[#f4f6f9] text-slate-800">
     <div class="flex min-h-screen">
         <!-- Mobile Backdrop -->
         <div id="admin-backdrop" class="fixed inset-0 z-30 hidden bg-slate-900/50 lg:hidden" onclick="toggleAdminSidebar()"></div>
@@ -92,7 +102,8 @@
                     <h1 class="text-sm font-semibold text-slate-900 sm:text-base">@yield('header', 'Dashboard Admin')</h1>
                 </div>
 
-                <div class="flex items-center gap-3 text-xs">
+                <div class="flex items-center gap-2.5 text-xs">
+                    @include('partials.theme-toggle', ['variant' => 'admin', 'compact' => false])
                     <span class="hidden rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-medium text-slate-700 sm:inline-flex">
                         {{ auth()->user()->roleLabel() }}
                     </span>

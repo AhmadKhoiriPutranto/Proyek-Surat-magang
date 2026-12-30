@@ -221,4 +221,16 @@ class SurmaWorkflowTest extends TestCase
             ->assertDontSee('081999888777')
             ->assertDontSee('https://meet.google.com/rahasia-xyz-123');
     }
+
+    public function test_theme_toggle_renders_across_portals(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $mhs = User::factory()->create(['role' => 'mahasiswa']);
+
+        $this->get('/')->assertOk()->assertSee('toggleSurmaTheme');
+        $this->get('/login')->assertOk()->assertSee('toggleSurmaTheme');
+        $this->get('/admin/login')->assertOk()->assertSee('toggleSurmaTheme');
+        $this->actingAs($mhs)->get('/dashboard')->assertOk()->assertSee('toggleSurmaTheme');
+        $this->actingAs($admin)->get('/admin/dashboard')->assertOk()->assertSee('toggleSurmaTheme');
+    }
 }
