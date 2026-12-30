@@ -15,10 +15,10 @@ class SurmaWorkflowTest extends TestCase
 
     public function test_landing_page_and_separated_login_pages_render(): void
     {
-        $this->get('/')->assertOk()->assertSee('Portal Mahasiswa')->assertSee('Portal Admin');
-        $this->get('/login')->assertOk()->assertSee('Google');
-        $this->get('/register')->assertOk();
-        $this->get('/admin/login')->assertOk()->assertSee('Portal Login Internal');
+        $this->get('/')->assertOk()->assertSee('Portal Mahasiswa')->assertSee('Portal Admin')->assertSee('surma-cal-grid');
+        $this->get('/login')->assertOk()->assertSee('Google')->assertSee('Kembali ke Beranda');
+        $this->get('/register')->assertOk()->assertSee('Kembali ke Beranda');
+        $this->get('/admin/login')->assertOk()->assertSee('Portal Login Internal')->assertSee('Kembali ke Beranda');
     }
 
     public function test_separated_authentication_blocks_wrong_portal(): void

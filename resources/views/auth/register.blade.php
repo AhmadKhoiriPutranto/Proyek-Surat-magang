@@ -3,8 +3,14 @@
 @section('title', 'Daftar Mahasiswa — Surma')
 
 @section('content')
-<div class="relative flex min-h-screen items-center justify-center px-4 py-10">
-    <div class="fixed right-4 top-4 z-30">
+<div class="relative flex min-h-screen items-center justify-center px-4 pb-10 pt-16 sm:pt-10">
+    <div class="fixed left-4 right-4 top-4 z-30 flex items-center justify-between">
+        <a href="{{ route('home') }}" class="neo-btn-ghost rounded-full py-2 text-xs">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            Kembali ke Beranda
+        </a>
         @include('partials.theme-toggle', ['variant' => 'neo', 'compact' => false])
     </div>
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-[#2e3248] bg-[#212334] shadow-2xl">

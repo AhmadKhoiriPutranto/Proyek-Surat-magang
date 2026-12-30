@@ -3,70 +3,78 @@
     $isCompact = $compact ?? false;
 @endphp
 
-<div id="{{ $calId }}" class="{{ $isCompact ? '' : 'neo-card p-5 sm:p-6' }}">
-    <!-- Calendar Header -->
+<div id="{{ $calId }}" class="surma-cal {{ $isCompact ? '' : 'surma-cal-card' }}">
+    <!-- Calendar Toolbar Header -->
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h{{ $isCompact ? '3' : '2' }} class="{{ $isCompact ? 'text-sm' : 'text-base' }} font-bold text-white">
+            <h{{ $isCompact ? '3' : '2' }} class="{{ $isCompact ? 'text-sm' : 'text-base sm:text-lg' }} font-bold" style="color: var(--cal-heading)">
                 Kalender Jadwal Magang
             </h{{ $isCompact ? '3' : '2' }}>
             @unless ($isCompact)
-                <p class="mt-0.5 text-xs text-slate-400">Pilih tanggal untuk melihat jadwal mulai, aktif, selesai magang, dan interview.</p>
+                <p class="mt-0.5 text-xs" style="color: var(--cal-muted)">
+                    Klik tanggal untuk melihat detail mahasiswa yang mulai, aktif, selesai magang, atau dijadwalkan interview.
+                </p>
             @endunless
         </div>
 
-        <div class="flex items-center gap-1.5">
-            <button type="button" data-cal-prev class="rounded-lg border border-[#363a56] bg-[#272a3e] px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:bg-[#323650]" aria-label="Bulan sebelumnya">
-                &lsaquo;
-            </button>
-            <div data-cal-title class="min-w-[125px] text-center text-xs font-bold text-white sm:min-w-[140px]"></div>
-            <button type="button" data-cal-next class="rounded-lg border border-[#363a56] bg-[#272a3e] px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:bg-[#323650]" aria-label="Bulan berikutnya">
-                &rsaquo;
-            </button>
-            <button type="button" data-cal-today class="ml-1 rounded-lg bg-[#7c3aed] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[#6d28d9]">
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="surma-cal-nav-group">
+                <button type="button" data-cal-prev class="surma-cal-nav-btn" aria-label="Bulan sebelumnya">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                    </svg>
+                </button>
+                <div data-cal-title class="min-w-[128px] px-2 text-center text-xs font-bold sm:min-w-[144px] sm:text-sm" style="color: var(--cal-heading)"></div>
+                <button type="button" data-cal-next class="surma-cal-nav-btn" aria-label="Bulan berikutnya">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                </button>
+            </div>
+            <button type="button" data-cal-today class="surma-cal-today-btn">
                 Hari Ini
             </button>
         </div>
     </div>
 
     <!-- Legend -->
-    <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+    <div class="mb-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium" style="color: var(--cal-muted)">
         <span class="inline-flex items-center gap-1.5">
-            <span class="h-2 w-2 rounded-full bg-[#4f7cff]"></span> Interview
+            <span class="h-2.5 w-2.5 rounded-full bg-blue-500"></span> Jadwal Interview
         </span>
         <span class="inline-flex items-center gap-1.5">
-            <span class="h-2 w-2 rounded-full bg-emerald-400"></span> Mulai Magang
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> Mulai Magang
         </span>
         <span class="inline-flex items-center gap-1.5">
-            <span class="h-2 w-2 rounded-full bg-amber-400"></span> Selesai Magang
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span> Selesai Magang
         </span>
         <span class="inline-flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-xs border border-[#3c56a8] bg-[#223266]"></span> Periode Aktif
+            <span class="h-2.5 w-2.5 rounded-xs" style="background-color: var(--cal-active-bg); border: 1px solid var(--cal-active-border)"></span> Periode Aktif
         </span>
     </div>
 
-    <div class="{{ $isCompact ? 'space-y-3' : 'grid gap-5 lg:grid-cols-12' }}">
-        <!-- Calendar Grid -->
-        <div class="{{ $isCompact ? '' : 'lg:col-span-8' }}">
-            <div class="grid grid-cols-7 overflow-hidden rounded-t-lg border border-[#323650] bg-[#191b28] text-center text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                <div class="border-r border-[#2b2e45] py-1.5">Sen</div>
-                <div class="border-r border-[#2b2e45] py-1.5">Sel</div>
-                <div class="border-r border-[#2b2e45] py-1.5">Rab</div>
-                <div class="border-r border-[#2b2e45] py-1.5">Kam</div>
-                <div class="border-r border-[#2b2e45] py-1.5">Jum</div>
-                <div class="border-r border-[#2b2e45] py-1.5 text-rose-400">Sab</div>
-                <div class="py-1.5 text-rose-400">Min</div>
+    <div class="{{ $isCompact ? 'space-y-3.5' : 'grid gap-5 lg:grid-cols-12' }}">
+        <!-- Calendar Month Grid -->
+        <div class="min-w-0 {{ $isCompact ? '' : 'lg:col-span-8' }}">
+            <div class="surma-cal-weekdays">
+                <div class="surma-cal-weekday">Sen</div>
+                <div class="surma-cal-weekday">Sel</div>
+                <div class="surma-cal-weekday">Rab</div>
+                <div class="surma-cal-weekday">Kam</div>
+                <div class="surma-cal-weekday">Jum</div>
+                <div class="surma-cal-weekday is-weekend">Sab</div>
+                <div class="surma-cal-weekday is-weekend">Min</div>
             </div>
-            <div data-cal-grid class="grid grid-cols-7 overflow-hidden rounded-b-lg border-b border-l border-[#323650]"></div>
+            <div data-cal-grid class="surma-cal-grid"></div>
         </div>
 
-        <!-- Selected Date Details -->
-        <div class="{{ $isCompact ? 'rounded-xl border border-[#323650] bg-[#191b28] p-3' : 'flex flex-col rounded-xl border border-[#323650] bg-[#191b28] p-4 lg:col-span-4' }}">
-            <div class="flex items-center justify-between gap-2 border-b border-[#2b2e45] pb-2">
-                <div data-cal-selected-label class="text-xs font-bold text-white"></div>
-                <span data-cal-selected-count class="rounded-md border border-[#363a56] bg-[#24273b] px-2 py-0.5 text-[10px] font-semibold text-slate-300"></span>
+        <!-- Selected Date Detail Panel -->
+        <div class="surma-cal-panel flex min-w-0 flex-col {{ $isCompact ? '' : 'lg:col-span-4' }}">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5" style="border-bottom: 1px solid var(--cal-border)">
+                <div data-cal-selected-label class="text-xs font-bold sm:text-[13px]" style="color: var(--cal-heading)"></div>
+                <span data-cal-selected-count class="rounded-full px-2 py-0.5 text-[10px] font-semibold" style="background-color: var(--cal-surface); border: 1px solid var(--cal-border); color: var(--cal-muted)"></span>
             </div>
-            <div data-cal-details class="mt-2.5 {{ $isCompact ? 'max-h-36' : 'max-h-72 flex-1' }} space-y-2 overflow-y-auto pr-1 text-xs"></div>
+            <div data-cal-details class="mt-3 {{ $isCompact ? 'max-h-44' : 'max-h-[420px] flex-1' }} space-y-2 overflow-y-auto pr-1 text-xs"></div>
         </div>
     </div>
 </div>
@@ -114,6 +122,9 @@
         function activeOn(dateStr) {
             return ranges.filter(r => r.start <= dateStr && dateStr <= r.end);
         }
+        function shortFirstName(name) {
+            return String(name || 'Mhs').trim().split(/\s+/)[0];
+        }
 
         function renderDetails() {
             const [y, m, d] = selectedDate.split('-').map(Number);
@@ -125,35 +136,38 @@
             selectedCountEl.textContent = `${dayEvents.length} agenda · ${active.length} aktif`;
 
             if (dayEvents.length === 0 && active.length === 0) {
-                detailsEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-500">Tidak ada agenda pada tanggal ini.</div>`;
+                detailsEl.innerHTML = `<div class="rounded-lg px-3 py-6 text-center text-xs" style="border: 1px dashed var(--cal-border); color: var(--cal-muted)">Tidak ada agenda magang atau interview pada tanggal ini.</div>`;
                 return;
             }
 
             let html = '';
 
             dayEvents.forEach(ev => {
-                const badgeClass = ev.type === 'interview'
-                    ? 'bg-[#2753c7]/25 text-[#93b4ff] border-[#4f7cff]/30'
-                    : (ev.type === 'mulai' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30');
+                const chipClass = ev.type === 'interview'
+                    ? 'is-interview'
+                    : (ev.type === 'mulai' ? 'is-mulai' : 'is-selesai');
                 html += `
-                    <div class="rounded-lg border border-[#323650] bg-[#24273b] p-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="rounded border px-1.5 py-0.5 text-[10px] font-bold ${badgeClass}">${escapeHtml(ev.label)}</span>
-                            ${ev.time ? `<span class="text-[10px] font-semibold text-[#93b4ff]">${escapeHtml(ev.time)}</span>` : ''}
+                    <div class="surma-cal-event-card">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <span class="surma-cal-chip ${chipClass}" style="width:auto; display:inline-block;">${escapeHtml(ev.label)}</span>
+                            ${ev.time ? `<span class="text-[10px] font-semibold" style="color: var(--cal-muted)">${escapeHtml(ev.time)}</span>` : ''}
                         </div>
-                        <div class="mt-1 font-semibold text-white">${escapeHtml(ev.name)}</div>
-                        <div class="text-[11px] text-slate-400">${escapeHtml(ev.subtitle)}</div>
+                        <div class="mt-1.5 font-bold" style="color: var(--cal-heading)">${escapeHtml(ev.name)}</div>
+                        <div class="text-[11px]" style="color: var(--cal-muted)">${escapeHtml(ev.subtitle)}</div>
                     </div>
                 `;
             });
 
             if (active.length > 0) {
-                html += `<div class="pt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Periode Magang Aktif (${active.length})</div>`;
+                html += `<div class="pt-1.5 text-[10px] font-bold uppercase tracking-wider" style="color: var(--cal-muted)">Periode Magang Aktif (${active.length})</div>`;
                 active.forEach(r => {
                     html += `
-                        <div class="rounded-lg border border-[#364d94] bg-[#1e2b55] px-2.5 py-2">
-                            <div class="font-semibold text-white">${escapeHtml(r.name)}</div>
-                            <div class="text-[11px] text-slate-300">${escapeHtml(r.subtitle)}</div>
+                        <div class="surma-cal-active-card">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="truncate font-semibold" style="color: var(--cal-heading)">${escapeHtml(r.name)}</span>
+                                <span class="shrink-0 text-[10px] font-medium" style="color: var(--cal-muted)">${escapeHtml(r.status || 'Aktif')}</span>
+                            </div>
+                            <div class="truncate text-[11px]" style="color: var(--cal-muted)">${escapeHtml(r.subtitle)}</div>
                         </div>
                     `;
                 });
@@ -192,41 +206,85 @@
                     dayNum = i - startOffset + 1;
                 }
 
+                const colIndex = i % 7;
+                const isWeekend = colIndex >= 5;
                 const iso = toIso(y, m, dayNum);
                 const dayEvents = eventsByDate[iso] || [];
-                const hasActive = activeOn(iso).length > 0;
+                const activeCount = activeOn(iso).length;
                 const isToday = iso === todayStr;
                 const isSelected = iso === selectedDate;
 
-                const hasInterview = dayEvents.some(e => e.type === 'interview');
-                const hasMulai = dayEvents.some(e => e.type === 'mulai');
-                const hasSelesai = dayEvents.some(e => e.type === 'selesai');
+                const classes = [
+                    'surma-cal-cell',
+                    compact ? 'is-compact' : 'is-full',
+                    inMonth ? '' : 'is-outside',
+                    isWeekend ? 'is-weekend' : '',
+                    activeCount > 0 ? 'is-active-range' : '',
+                    isToday ? 'is-today' : '',
+                    isSelected ? 'is-selected' : '',
+                ].filter(Boolean).join(' ');
 
-                const cellHeight = compact ? 'h-9 sm:h-10' : 'h-12 sm:h-14';
-                let bg = inMonth
-                    ? (hasActive ? 'bg-[#1f2d59] hover:bg-[#27386e]' : 'bg-[#212334] hover:bg-[#2a2d43]')
-                    : 'bg-[#181a27]';
+                if (compact) {
+                    const hasInterview = dayEvents.some(e => e.type === 'interview');
+                    const hasMulai = dayEvents.some(e => e.type === 'mulai');
+                    const hasSelesai = dayEvents.some(e => e.type === 'selesai');
 
-                if (isSelected) {
-                    bg = 'bg-[#3468e8] text-white';
-                } else if (isToday && inMonth) {
-                    bg = (hasActive ? 'bg-[#223266]' : 'bg-[#272a3e]') + ' ring-1 ring-inset ring-[#7c3aed]';
+                    let dots = '';
+                    if (hasInterview) dots += `<span class="h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-blue-500'}"></span>`;
+                    if (hasMulai) dots += `<span class="h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-emerald-200' : 'bg-emerald-500'}"></span>`;
+                    if (hasSelesai) dots += `<span class="h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-amber-200' : 'bg-amber-500'}"></span>`;
+
+                    html += `
+                        <button type="button" data-date="${iso}" class="${classes}" title="${dayEvents.length} agenda · ${activeCount} aktif">
+                            <span class="surma-cal-daynum">${dayNum}</span>
+                            <span class="mt-0.5 flex min-h-[6px] items-center justify-center gap-0.5">${dots}</span>
+                        </button>
+                    `;
+                } else {
+                    const maxChips = 2;
+                    let chipsHtml = '';
+                    dayEvents.slice(0, maxChips).forEach(ev => {
+                        const chipType = ev.type === 'interview'
+                            ? 'is-interview'
+                            : (ev.type === 'mulai' ? 'is-mulai' : 'is-selesai');
+                        const prefix = ev.type === 'interview' ? 'IV' : (ev.type === 'mulai' ? 'Mulai' : 'Selesai');
+                        chipsHtml += `<span class="surma-cal-chip ${chipType}" title="${escapeHtml(ev.label + ' — ' + ev.name)}">${prefix}: ${escapeHtml(shortFirstName(ev.name))}</span>`;
+                    });
+
+                    if (dayEvents.length > maxChips) {
+                        chipsHtml += `<span class="block px-1 text-[10px] font-semibold" style="color:${isSelected ? 'rgba(255,255,255,0.85)' : 'var(--cal-muted)'}">+${dayEvents.length - maxChips} lagi</span>`;
+                    }
+
+                    const activeBadge = activeCount > 0
+                        ? `<span class="hidden rounded px-1 text-[9px] font-bold sm:inline" style="background:${isSelected ? 'rgba(255,255,255,0.2)' : 'transparent'}; color:${isSelected ? '#fff' : 'var(--cal-muted)'}">${activeCount}</span>`
+                        : '';
+
+                    // Mobile compact dots fallback
+                    let mobileDots = '';
+                    if (dayEvents.length > 0) {
+                        const hasIv = dayEvents.some(e => e.type === 'interview');
+                        const hasM = dayEvents.some(e => e.type === 'mulai');
+                        const hasS = dayEvents.some(e => e.type === 'selesai');
+                        mobileDots = `<div class="mt-auto flex items-center justify-center gap-0.5 pt-1 sm:hidden">
+                            ${hasIv ? `<span class="h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-blue-500'}"></span>` : ''}
+                            ${hasM ? `<span class="h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-emerald-200' : 'bg-emerald-500'}"></span>` : ''}
+                            ${hasS ? `<span class="h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-amber-200' : 'bg-amber-500'}"></span>` : ''}
+                        </div>`;
+                    }
+
+                    html += `
+                        <button type="button" data-date="${iso}" class="${classes}">
+                            <div class="mb-1 flex items-center justify-between gap-1">
+                                <span class="surma-cal-daynum">${dayNum}</span>
+                                ${activeBadge}
+                            </div>
+                            <div class="hidden w-full flex-col gap-1 sm:flex">
+                                ${chipsHtml}
+                            </div>
+                            ${mobileDots}
+                        </button>
+                    `;
                 }
-
-                const textColor = isSelected ? 'text-white' : (inMonth ? 'text-slate-100' : 'text-slate-600');
-
-                let dots = '';
-                if (hasInterview) dots += `<span class="h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-[#4f7cff]'}"></span>`;
-                if (hasMulai) dots += `<span class="h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-emerald-200' : 'bg-emerald-400'}"></span>`;
-                if (hasSelesai) dots += `<span class="h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-amber-200' : 'bg-amber-400'}"></span>`;
-
-                html += `
-                    <button type="button" data-date="${iso}"
-                        class="flex ${cellHeight} flex-col items-center justify-between border-r border-t border-[#2d3147] p-1 text-center transition ${bg}">
-                        <span class="text-xs font-semibold leading-none ${textColor}">${dayNum}</span>
-                        <span class="flex min-h-[6px] items-center justify-center gap-0.5">${dots}</span>
-                    </button>
-                `;
             }
 
             gridEl.innerHTML = html;

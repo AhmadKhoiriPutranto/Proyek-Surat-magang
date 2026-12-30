@@ -3,8 +3,15 @@
 @section('title', 'Login Mahasiswa — Surma')
 
 @section('content')
-<div class="relative flex min-h-screen items-center justify-center px-4 py-10">
-    <div class="fixed right-4 top-4 z-30">
+<div class="relative flex min-h-screen items-center justify-center px-4 pb-10 pt-16 sm:pt-10">
+    <!-- Top Fixed Bar: Kembali ke Beranda & Theme Toggle -->
+    <div class="fixed left-4 right-4 top-4 z-30 flex items-center justify-between">
+        <a href="{{ route('home') }}" class="neo-btn-ghost rounded-full py-2 text-xs">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            Kembali ke Beranda
+        </a>
         @include('partials.theme-toggle', ['variant' => 'neo', 'compact' => false])
     </div>
     <div class="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-[#2e3248] bg-[#212334] shadow-2xl md:grid-cols-12">
@@ -89,7 +96,10 @@
 
                 <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#2e3248] pt-4 text-xs text-slate-400">
                     <span>Belum punya akun? <a href="{{ route('register') }}" class="font-semibold text-[#7da2ff] hover:underline">Daftar Mahasiswa</a></span>
-                    <a href="{{ route('admin.login') }}" class="font-medium text-slate-300 hover:text-white">Login Admin &rarr;</a>
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('home') }}" class="font-medium text-slate-300 hover:text-white">&larr; Beranda</a>
+                        <a href="{{ route('admin.login') }}" class="font-medium text-slate-300 hover:text-white">Login Admin &rarr;</a>
+                    </div>
                 </div>
             </div>
         </div>

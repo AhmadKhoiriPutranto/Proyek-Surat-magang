@@ -732,3 +732,291 @@ html[data-theme="dark"] .tb-body .text-emerald-700 { color: #34d399; }
 html[data-theme="dark"] .tb-body .text-amber-700 { color: #fbbf24; }
 html[data-theme="dark"] .tb-body .text-indigo-700 { color: #a5b4fc; }
 html[data-theme="dark"] .tb-body .text-rose-700 { color: #fb7185; }
+
+/* =========================================================
+   PROFESSIONAL INTERACTIVE CALENDAR (Light & Dark Tokens)
+   ========================================================= */
+.surma-cal {
+    --cal-surface: #212334;
+    --cal-panel: #181a28;
+    --cal-border: #2e3248;
+    --cal-cell-bg: #1c1f30;
+    --cal-cell-hover: #252940;
+    --cal-cell-muted-bg: #151724;
+    --cal-cell-muted-text: #4e5572;
+    --cal-cell-text: #e2e8f0;
+    --cal-active-bg: #1b284d;
+    --cal-active-border: #334c91;
+    --cal-active-hover: #223261;
+    --cal-today-ring: #7c3aed;
+    --cal-selected-bg: #2f62e6;
+    --cal-selected-text: #ffffff;
+    --cal-weekend-text: #fb7185;
+    --cal-muted: #94a3b8;
+    --cal-heading: #f8fafc;
+    --cal-chip-iv-bg: rgba(59, 130, 246, 0.2);
+    --cal-chip-iv-text: #93c5fd;
+    --cal-chip-iv-border: rgba(96, 165, 250, 0.35);
+    --cal-chip-start-bg: rgba(16, 185, 129, 0.18);
+    --cal-chip-start-text: #6ee7b7;
+    --cal-chip-start-border: rgba(52, 211, 153, 0.35);
+    --cal-chip-end-bg: rgba(245, 158, 11, 0.18);
+    --cal-chip-end-text: #fcd34d;
+    --cal-chip-end-border: rgba(251, 191, 36, 0.35);
+}
+
+html[data-theme="light"] .surma-cal {
+    --cal-surface: #ffffff;
+    --cal-panel: #f8fafc;
+    --cal-border: #e2e8f0;
+    --cal-cell-bg: #ffffff;
+    --cal-cell-hover: #f1f5f9;
+    --cal-cell-muted-bg: #f8fafc;
+    --cal-cell-muted-text: #94a3b8;
+    --cal-cell-text: #1e293b;
+    --cal-active-bg: #eff6ff;
+    --cal-active-border: #bfdbfe;
+    --cal-active-hover: #dbeafe;
+    --cal-today-ring: #2563eb;
+    --cal-selected-bg: #1d4ed8;
+    --cal-selected-text: #ffffff;
+    --cal-weekend-text: #e11d48;
+    --cal-muted: #64748b;
+    --cal-heading: #0f172a;
+    --cal-chip-iv-bg: #dbeafe;
+    --cal-chip-iv-text: #1e40af;
+    --cal-chip-iv-border: #93c5fd;
+    --cal-chip-start-bg: #d1fae5;
+    --cal-chip-start-text: #065f46;
+    --cal-chip-start-border: #6ee7b7;
+    --cal-chip-end-bg: #fef3c7;
+    --cal-chip-end-text: #92400e;
+    --cal-chip-end-border: #fcd34d;
+}
+
+.surma-cal-card {
+    background-color: var(--cal-surface);
+    border: 1px solid var(--cal-border);
+    border-radius: 0.875rem;
+    padding: 1.25rem;
+}
+
+.surma-cal-nav-group {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--cal-panel);
+    border: 1px solid var(--cal-border);
+    border-radius: 0.625rem;
+    padding: 0.1875rem;
+    gap: 0.125rem;
+}
+
+.surma-cal-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.875rem;
+    min-width: 1.875rem;
+    padding: 0 0.5rem;
+    border-radius: 0.4375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--cal-cell-text);
+    background: transparent;
+    transition: background-color 140ms ease;
+}
+
+.surma-cal-nav-btn:hover {
+    background-color: var(--cal-cell-hover);
+}
+
+.surma-cal-today-btn {
+    height: 1.875rem;
+    padding: 0 0.75rem;
+    border-radius: 0.4375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #2563eb;
+    transition: background-color 140ms ease;
+}
+
+.surma-cal-today-btn:hover {
+    background-color: #1d4ed8;
+}
+
+.surma-cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.375rem;
+    margin-bottom: 0.375rem;
+}
+
+.surma-cal-weekday {
+    text-align: center;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cal-muted);
+    padding: 0.375rem 0;
+}
+
+.surma-cal-weekday.is-weekend {
+    color: var(--cal-weekend-text);
+}
+
+.surma-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.375rem;
+}
+
+.surma-cal-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    text-align: left;
+    min-width: 0;
+    border-radius: 0.5rem;
+    border: 1px solid var(--cal-border);
+    background-color: var(--cal-cell-bg);
+    color: var(--cal-cell-text);
+    padding: 0.375rem;
+    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.surma-cal-cell:hover {
+    background-color: var(--cal-cell-hover);
+}
+
+.surma-cal-cell.is-compact {
+    min-height: 2.85rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.375rem 0.25rem;
+}
+
+.surma-cal-cell.is-full {
+    min-height: 5.25rem;
+}
+
+@media (max-width: 640px) {
+    .surma-cal-cell.is-full {
+        min-height: 3.5rem;
+        padding: 0.25rem;
+    }
+    .surma-cal-weekdays,
+    .surma-cal-grid {
+        gap: 0.25rem;
+    }
+}
+
+.surma-cal-cell.is-outside {
+    background-color: var(--cal-cell-muted-bg);
+    color: var(--cal-cell-muted-text);
+    border-color: transparent;
+    opacity: 0.6;
+}
+
+.surma-cal-cell.is-active-range:not(.is-selected):not(.is-outside) {
+    background-color: var(--cal-active-bg);
+    border-color: var(--cal-active-border);
+}
+
+.surma-cal-cell.is-active-range:not(.is-selected):not(.is-outside):hover {
+    background-color: var(--cal-active-hover);
+}
+
+.surma-cal-cell.is-today:not(.is-selected) {
+    border-color: var(--cal-today-ring);
+    box-shadow: inset 0 0 0 1px var(--cal-today-ring);
+}
+
+.surma-cal-cell.is-selected {
+    background-color: var(--cal-selected-bg);
+    border-color: var(--cal-selected-bg);
+    color: var(--cal-selected-text);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+}
+
+.surma-cal-daynum {
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 9999px;
+}
+
+.surma-cal-cell.is-today:not(.is-selected) .surma-cal-daynum {
+    background-color: var(--cal-today-ring);
+    color: #ffffff;
+}
+
+.surma-cal-cell.is-weekend:not(.is-selected):not(.is-outside):not(.is-today) .surma-cal-daynum {
+    color: var(--cal-weekend-text);
+}
+
+.surma-cal-chip {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 0.25rem;
+    padding: 0.125rem 0.3rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border: 1px solid transparent;
+}
+
+.surma-cal-chip.is-interview {
+    background-color: var(--cal-chip-iv-bg);
+    color: var(--cal-chip-iv-text);
+    border-color: var(--cal-chip-iv-border);
+}
+
+.surma-cal-chip.is-mulai {
+    background-color: var(--cal-chip-start-bg);
+    color: var(--cal-chip-start-text);
+    border-color: var(--cal-chip-start-border);
+}
+
+.surma-cal-chip.is-selesai {
+    background-color: var(--cal-chip-end-bg);
+    color: var(--cal-chip-end-text);
+    border-color: var(--cal-chip-end-border);
+}
+
+.surma-cal-cell.is-selected .surma-cal-chip {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.surma-cal-panel {
+    background-color: var(--cal-panel);
+    border: 1px solid var(--cal-border);
+    border-radius: 0.75rem;
+    padding: 0.875rem;
+}
+
+.surma-cal-event-card {
+    background-color: var(--cal-surface);
+    border: 1px solid var(--cal-border);
+    border-radius: 0.625rem;
+    padding: 0.625rem 0.75rem;
+}
+
+.surma-cal-active-card {
+    background-color: var(--cal-active-bg);
+    border: 1px solid var(--cal-active-border);
+    border-radius: 0.625rem;
+    padding: 0.5rem 0.75rem;
+}
