@@ -192,7 +192,7 @@
                 <div class="neo-card p-5">
                     <h2 class="text-sm font-bold text-white">Portal Mahasiswa</h2>
                     <p class="mt-1 text-xs leading-relaxed text-slate-400">
-                        Login dengan email atau akun Google untuk mengajukan surat magang, mengunggah lebih dari 2 dokumen, cek jadwal interview, dan melihat nilai kinerja.
+                        Login dengan email atau akun Google untuk mengajukan surat magang, mengunggah lebih dari 2 dokumen[Dengan Ketentuan PDF], mengecek jadwal interview dan juga mengecek penilaian kinerja.
                     </p>
                     <div class="mt-4 flex flex-col gap-2">
                         <a href="{{ route('login') }}" class="neo-btn-primary w-full">Login Mahasiswa</a>
