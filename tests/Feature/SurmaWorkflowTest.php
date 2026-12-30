@@ -233,4 +233,59 @@ class SurmaWorkflowTest extends TestCase
         $this->actingAs($mhs)->get('/dashboard')->assertOk()->assertSee('toggleSurmaTheme');
         $this->actingAs($admin)->get('/admin/dashboard')->assertOk()->assertSee('toggleSurmaTheme');
     }
+
+    public function test_admin_can_preview_documents_inline_with_authorization(): void
+    {
+        Storage::fake('local');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $owner = User::factory()->create(['role' => 'mahasiswa']);
+        $other = User::factory()->create(['role' => 'mahasiswa']);
+
+        $app = InternshipApplication::create([
+            'user_id' => $owner->id,
+            'nomor_pengajuan' => 'SRM-2026-8888',
+            'nama_lengkap' => 'Raka Putra',
+            'asal_instansi' => 'Universitas Pancasila',
+            'tempat_magang' => 'Divisi TI',
+            'tanggal_mulai' => '2027-01-10',
+            'tanggal_selesai' => '2027-04-10',
+            'status' => 'menunggu_verifikasi',
+            'status_persetujuan_berkas' => 'menunggu',
+        ]);
+
+        $file = UploadedFile::fake()->create('surat-pengantar.pdf', 50, 'application/pdf');
+        $path = $file->store('documents/'.$app->id, 'local');
+
+        $doc = $app->documents()->create([
+            'jenis_dokumen' => 'surat_pengantar',
+            'nama_dokumen' => 'Surat Pengantar UP',
+            'file_path' => $path,
+            'original_name' => 'surat-pengantar.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 51200,
+            'status' => 'menunggu',
+        ]);
+
+        // Admin views show inline preview button & modal
+        $this->actingAs($admin)->get(route('admin.pengajuan.show', $app))
+            ->assertOk()
+            ->assertSee('Lihat Dokumen')
+            ->assertSee('doc-preview-modal');
+
+        $this->actingAs($admin)->get(route('admin.dokumen.index'))
+            ->assertOk()
+            ->assertSee('openDocPreview')
+            ->assertSee('doc-preview-modal');
+
+        // Preview endpoint serves PDF inline for admin and owner, blocks other student
+        $resp = $this->actingAs($admin)->get(route('dokumen.preview', $doc));
+        $resp->assertOk();
+        $this->assertStringContainsString('inline', (string) $resp->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('application/pdf', (string) $resp->headers->get('Content-Type'));
+        $this->assertSame('nosniff', $resp->headers->get('X-Content-Type-Options'));
+
+        $this->actingAs($owner)->get(route('dokumen.preview', $doc))->assertOk();
+        $this->actingAs($other)->get(route('dokumen.preview', $doc))->assertForbidden();
+    }
 }

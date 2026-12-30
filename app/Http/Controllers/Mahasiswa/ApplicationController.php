@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ApplicationController extends Controller
@@ -227,6 +228,40 @@ class ApplicationController extends Controller
         ]);
 
         return back()->with('success', "Dokumen \"{$name}\" berhasil dihapus.");
+    }
+
+    public function previewDocument(Request $request, ApplicationDocument $document): BinaryFileResponse
+    {
+        $user = $request->user();
+        abort_unless(
+            $user->isStaff() || $document->application->user_id === $user->id,
+            403
+        );
+
+        abort_unless(Storage::disk('local')->exists($document->file_path), 404, 'File tidak ditemukan.');
+
+        $fullPath = Storage::disk('local')->path($document->file_path);
+        $ext = strtolower(pathinfo($document->original_name, PATHINFO_EXTENSION));
+
+        $mime = match ($ext) {
+            'pdf' => 'application/pdf',
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'webp' => 'image/webp',
+            'txt' => 'text/plain; charset=utf-8',
+            default => $document->mime_type ?: 'application/octet-stream',
+        };
+
+        $inlineExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'txt'];
+        $disposition = in_array($ext, $inlineExtensions, true) ? 'inline' : 'attachment';
+        $safeName = str_replace(['"', "\r", "\n"], '', $document->original_name);
+
+        return response()->file($fullPath, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => $disposition.'; filename="'.$safeName.'"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function downloadDocument(Request $request, ApplicationDocument $document): StreamedResponse

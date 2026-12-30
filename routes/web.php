@@ -35,7 +35,10 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Shared authorized document download route
+// Shared authorized document preview & download routes
+Route::get('/dokumen/{document}/lihat', [MahasiswaApplicationController::class, 'previewDocument'])
+    ->middleware('auth')
+    ->name('dokumen.preview');
 Route::get('/dokumen/{document}/unduh', [MahasiswaApplicationController::class, 'downloadDocument'])
     ->middleware('auth')
     ->name('dokumen.download');
