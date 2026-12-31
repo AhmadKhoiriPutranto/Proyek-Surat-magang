@@ -69,6 +69,15 @@ class GoogleAuthController extends Controller
         $googleName = $googleUser->getName() ?: ($googleUser->getNickname() ?: 'Mahasiswa');
         $googleAvatar = $googleUser->getAvatar();
 
+        // Pengaman: tanpa ID/email dari Google, jangan sampai membuat user tidak valid (error 500).
+        $isConnecting = $mode === 'connect' && Auth::check();
+        if (! filled($googleId) || (! $isConnecting && ! filled($googleEmail))) {
+            return redirect()->route($isConnecting ? 'profil' : 'login')->with(
+                'error',
+                'Akun Google tidak mengirim data email yang dibutuhkan. Pastikan izin email/profile diberikan, lalu coba lagi.'
+            );
+        }
+
         // Mode: linking Google account while logged in
         if ($mode === 'connect' && Auth::check()) {
             /** @var User $currentUser */
@@ -146,7 +155,11 @@ class GoogleAuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'))
+        // Sama seperti login biasa: hormati intended (mis. beranda/form pengajuan),
+        // bila tidak ada tujuan pakai dashboard, atau langsung form pengajuan bila baru.
+        $default = $user->applications()->exists() ? route('dashboard') : route('pengajuan.create');
+
+        return redirect()->intended($default)
             ->with('success', 'Berhasil masuk dan terhubung dengan akun Google sebagai '.$user->name.'.');
     }
 

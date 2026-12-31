@@ -18,7 +18,7 @@
 
             <div class="flex items-center gap-2">
                 @include('partials.theme-toggle', ['variant' => 'neo', 'compact' => false])
-                <a href="{{ route('home') }}" class="neo-btn-ghost">&larr; Beranda</a>
+                <a href="{{ route('beranda') }}" class="neo-btn-ghost">&larr; Beranda</a>
                 <a href="{{ route('login') }}" class="neo-btn-primary">Login Mahasiswa</a>
             </div>
         </div>

@@ -11,8 +11,11 @@ use App\Http\Controllers\Mahasiswa\ApplicationController as MahasiswaApplication
 use App\Http\Controllers\Mahasiswa\DashboardController as MahasiswaDashboardController;
 use Illuminate\Support\Facades\Route;
 
-// Public Landing Page & Public Internship Schedule
-Route::get('/', [HomeController::class, 'index'])->name('home');
+// Root entry: Login Mahasiswa langsung di awal (redirect ke dashboard jika sudah login)
+Route::get('/', [AuthController::class, 'showLogin'])->name('home');
+// Beranda hanya setelah login: tamu diarahkan ke login dan tujuan ini
+// disimpan (intended), sehingga setelah login langsung kembali ke beranda.
+Route::get('/beranda', [HomeController::class, 'index'])->middleware('auth')->name('beranda');
 Route::get('/jadwal-magang', [HomeController::class, 'schedule'])->name('jadwal.magang');
 
 // Student Authentication (separated from Admin)

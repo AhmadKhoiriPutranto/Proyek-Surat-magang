@@ -5,33 +5,43 @@
 
 @section('content')
 <div class="space-y-5">
-    <!-- KPI Row -->
+    @if ($stats['menunggu_verifikasi'] > 0)
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3" role="status">
+            <p class="text-sm text-amber-900">
+                <strong>{{ $stats['menunggu_verifikasi'] }} pengajuan</strong> menunggu verifikasi
+                ({{ $stats['dokumen_pending'] }} file belum direview). Selesaikan antrean ini agar interview bisa dijadwalkan.
+            </p>
+            <a href="#antrian-persetujuan" class="tb-btn-primary shrink-0 px-3 py-1.5 text-xs">Kerjakan Sekarang &darr;</a>
+        </div>
+    @endif
+
+    <!-- KPI Row (klik untuk langsung ke halaman terkait) -->
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="tb-card border-t-2 border-t-slate-600 px-4 py-3.5">
-            <div class="text-xs font-medium text-slate-500">Total Pengajuan</div>
+        <a href="{{ route('admin.pengajuan.index') }}" class="tb-card group border-t-2 border-t-slate-600 px-4 py-3.5 transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#206bc4]">
+            <div class="text-xs font-medium text-slate-500 group-hover:text-[#206bc4]">Total Pengajuan &rarr;</div>
             <div class="mt-1 text-2xl font-bold text-slate-900">{{ $stats['total_pengajuan'] }}</div>
             <div class="mt-0.5 text-[11px] text-slate-400">{{ $stats['total_mahasiswa'] }} mahasiswa terdaftar</div>
-        </div>
-        <div class="tb-card border-t-2 border-t-[#f59f00] px-4 py-3.5">
-            <div class="text-xs font-medium text-slate-500">Menunggu Verifikasi Berkas</div>
+        </a>
+        <a href="#antrian-persetujuan" class="tb-card group border-t-2 border-t-[#f59f00] px-4 py-3.5 transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f59f00]">
+            <div class="text-xs font-medium text-slate-500 group-hover:text-[#206bc4]">Menunggu Verifikasi Berkas &rarr;</div>
             <div class="mt-1 text-2xl font-bold text-[#f59f00]">{{ $stats['menunggu_verifikasi'] }}</div>
             <div class="mt-0.5 text-[11px] text-slate-400">{{ $stats['dokumen_pending'] }} file belum direview</div>
-        </div>
-        <div class="tb-card border-t-2 border-t-[#206bc4] px-4 py-3.5">
-            <div class="text-xs font-medium text-slate-500">Interview Terjadwal</div>
+        </a>
+        <a href="{{ route('admin.interview.index') }}" class="tb-card group border-t-2 border-t-[#206bc4] px-4 py-3.5 transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#206bc4]">
+            <div class="text-xs font-medium text-slate-500 group-hover:text-[#206bc4]">Interview Terjadwal &rarr;</div>
             <div class="mt-1 text-2xl font-bold text-[#206bc4]">{{ $stats['interview_terjadwal'] }}</div>
             <div class="mt-0.5 text-[11px] text-slate-400">Menunggu hasil wawancara</div>
-        </div>
-        <div class="tb-card border-t-2 border-t-[#2fb344] px-4 py-3.5">
-            <div class="text-xs font-medium text-slate-500">Lulus Interview / Aktif</div>
+        </a>
+        <a href="{{ route('admin.penilaian.index') }}" class="tb-card group border-t-2 border-t-[#2fb344] px-4 py-3.5 transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2fb344]">
+            <div class="text-xs font-medium text-slate-500 group-hover:text-[#206bc4]">Lulus Interview / Aktif &rarr;</div>
             <div class="mt-1 text-2xl font-bold text-[#2fb344]">{{ $stats['lulus_interview'] }}</div>
             <div class="mt-0.5 text-[11px] text-slate-400">{{ $stats['total_dinilai'] }} sudah dinilai</div>
-        </div>
+        </a>
     </div>
 
     <div class="grid gap-5 lg:grid-cols-12">
         <!-- Pending Approvals Queue -->
-        <div class="tb-card overflow-hidden lg:col-span-7">
+        <div class="tb-card scroll-mt-20 overflow-hidden lg:col-span-7" id="antrian-persetujuan">
             <div class="tb-card-header">
                 <div>
                     <h2 class="text-sm font-semibold text-slate-900">Antrian Persetujuan Berkas Mahasiswa</h2>
@@ -39,9 +49,16 @@
                 </div>
                 <a href="{{ route('admin.pengajuan.index') }}" class="text-xs font-medium text-[#206bc4] hover:underline">Lihat Semua &rarr;</a>
             </div>
-            <div class="divide-y divide-[#e6ebf1]">
+            @if ($pendingApplications->isNotEmpty())
+                <div class="flex items-center gap-2 border-b border-[#e6ebf1] px-5 py-2.5">
+                    <label class="sr-only" for="filter-antrian">Cari antrean</label>
+                    <input id="filter-antrian" type="search" data-filter-for="daftar-antrian" placeholder="Cari nama, nomor, instansi, tempat magang…" autocomplete="off" class="tb-input max-w-sm py-1.5 text-xs">
+                    <span data-filter-count-for="daftar-antrian" class="text-[11px] text-slate-400" aria-live="polite"></span>
+                </div>
+            @endif
+            <div class="divide-y divide-[#e6ebf1]" id="daftar-antrian">
                 @forelse ($pendingApplications as $app)
-                    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-slate-50">
+                    <div data-filter-row data-status="{{ $app->status }}" class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-slate-50">
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="text-sm font-semibold text-slate-900">{{ $app->nama_lengkap }}</span>
@@ -60,8 +77,12 @@
                             </a>
                         </div>
                     </div>
+                    <div data-filter-empty class="hidden px-5 py-10 text-center text-xs text-slate-500">Tidak ada antrean yang cocok dengan pencarian.</div>
                 @empty
-                    <div class="px-5 py-10 text-center text-xs text-slate-500">Semua pengajuan berkas telah diproses.</div>
+                    <div class="px-5 py-10 text-center">
+                        <p class="text-sm font-semibold text-slate-700">Semua beres 🎉</p>
+                        <p class="mt-1 text-xs text-slate-500">Tidak ada pengajuan yang menunggu persetujuan berkas.</p>
+                    </div>
                 @endforelse
             </div>
         </div>
@@ -84,6 +105,8 @@
                         </div>
                         <div class="mt-0.5 text-xs font-medium text-[#206bc4]">
                             {{ $iv->tanggal_interview->translatedFormat('d M Y') }} &middot; {{ substr((string) $iv->waktu_mulai, 0, 5) }} WIB
+                            @php $d = (int) now()->startOfDay()->diffInDays($iv->tanggal_interview->copy()->startOfDay(), false); @endphp
+                            <span class="ml-1 rounded px-1.5 py-0.5 text-[10px] font-bold {{ $d <= 0 ? 'bg-rose-100 text-rose-700' : ($d === 1 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500') }}">{{ $d < 0 ? abs($d).' hari lalu' : ($d === 0 ? 'Hari ini' : ($d === 1 ? 'Besok' : $d.' hari lagi')) }}</span>
                         </div>
                         <div class="mt-0.5 truncate text-xs text-slate-500">{{ $iv->lokasi_atau_link }}</div>
                     </a>

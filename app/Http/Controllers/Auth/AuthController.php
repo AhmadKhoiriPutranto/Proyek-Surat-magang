@@ -13,12 +13,24 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    /**
+     * Tujuan default mahasiswa setelah login bila tidak ada halaman tujuan (intended):
+     * belum pernah mengajukan -> langsung ke form pengajuan surat magang;
+     * sudah punya pengajuan -> dashboard.
+     */
+    private function mahasiswaLanding(User $user): string
+    {
+        return $user->applications()->exists()
+            ? route('dashboard')
+            : route('pengajuan.create');
+    }
+
     public function showLogin(): View|RedirectResponse
     {
         if (Auth::check()) {
             return Auth::user()->isStaff()
                 ? redirect()->route('admin.dashboard')
-                : redirect()->route('dashboard');
+                : redirect()->intended($this->mahasiswaLanding(Auth::user()));
         }
 
         $googleConfigured = filled(config('services.google.client_id'))
@@ -66,7 +78,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'))
+        return redirect()->intended($this->mahasiswaLanding($user))
             ->with('success', 'Selamat datang kembali, '.Auth::user()->name.'!');
     }
 
@@ -75,7 +87,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return Auth::user()->isStaff()
                 ? redirect()->route('admin.dashboard')
-                : redirect()->route('dashboard');
+                : redirect()->intended($this->mahasiswaLanding(Auth::user()));
         }
 
         $googleConfigured = filled(config('services.google.client_id'))
@@ -116,8 +128,8 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')
-            ->with('success', 'Pendaftaran berhasil! Selamat datang di Surma, '.$user->name.'.');
+        return redirect()->intended($this->mahasiswaLanding($user))
+            ->with('success', 'Pendaftaran berhasil! Selamat datang di Surma, '.$user->name.'. Langsung buat pengajuan surat magangmu.');
     }
 
     public function showAdminLogin(): View|RedirectResponse

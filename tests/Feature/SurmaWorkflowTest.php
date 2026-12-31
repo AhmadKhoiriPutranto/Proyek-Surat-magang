@@ -7,6 +7,9 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Socialite\Facades\Socialite;
+use Mockery;
+use Mockery\MockInterface;
 use Tests\TestCase;
 
 class SurmaWorkflowTest extends TestCase
@@ -15,10 +18,47 @@ class SurmaWorkflowTest extends TestCase
 
     public function test_landing_page_and_separated_login_pages_render(): void
     {
-        $this->get('/')->assertOk()->assertSee('Portal Mahasiswa')->assertSee('Portal Admin')->assertSee('surma-cal-grid');
-        $this->get('/login')->assertOk()->assertSee('Google')->assertSee('Kembali ke Beranda');
-        $this->get('/register')->assertOk()->assertSee('Kembali ke Beranda');
-        $this->get('/admin/login')->assertOk()->assertSee('Portal Login Internal')->assertSee('Kembali ke Beranda');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Masuk ke akunmu')
+            ->assertSee('Masuk dengan Google')
+            ->assertSee('Portal admin / staf')
+            ->assertDontSee('Kembali ke Beranda');
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Masuk ke akunmu')
+            ->assertSee('Portal admin / staf')
+            ->assertDontSee('Kembali ke Beranda');
+
+        $this->get('/register')
+            ->assertOk()
+            ->assertDontSee('Kembali ke Beranda');
+
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('Portal admin')
+            ->assertSee('portal mahasiswa')
+            ->assertDontSee('Kembali ke Beranda');
+
+        // Beranda wajib login dulu; tamu diarahkan ke login (tujuan disimpan sebagai intended).
+        $this->get('/beranda')->assertRedirect('/login');
+
+        $mhs = User::factory()->create(['role' => 'mahasiswa']);
+        $this->actingAs($mhs)->get('/beranda')
+            ->assertOk()
+            ->assertSee('Sistem Pengajuan Surat Magang')
+            ->assertSee('surma-cal-grid');
+    }
+
+    public function test_authenticated_users_are_redirected_from_root_to_their_dashboard(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $mhs = User::factory()->create(['role' => 'mahasiswa']);
+
+        // Mahasiswa baru (belum ada pengajuan) langsung ke form pengajuan; admin ke panelnya.
+        $this->actingAs($mhs)->get('/')->assertRedirect('/pengajuan/buat');
+        $this->actingAs($admin)->get('/')->assertRedirect('/admin/dashboard');
     }
 
     public function test_separated_authentication_blocks_wrong_portal(): void
@@ -37,6 +77,44 @@ class SurmaWorkflowTest extends TestCase
 
         $this->post('/logout');
 
+        // Belum punya pengajuan: setelah login langsung ke form pengajuan surat magang.
+        $this->post('/login', ['email' => $mhs->email, 'password' => 'secret123'])
+            ->assertRedirect('/pengajuan/buat');
+    }
+
+    public function test_guest_is_sent_to_login_first_and_returns_to_intended_beranda(): void
+    {
+        $mhs = User::factory()->create([
+            'role' => 'mahasiswa',
+            'password' => bcrypt('secret123'),
+        ]);
+
+        // 1) Tamu membuka beranda/form pengajuan -> dialihkan ke login, tujuan disimpan.
+        $this->get('/beranda')->assertRedirect('/login');
+        $this->get('/pengajuan/buat')->assertRedirect('/login');
+
+        // 2) Setelah login, diarahkan ke halaman tujuan semula (form pengajuan terakhir).
+        $this->post('/login', ['email' => $mhs->email, 'password' => 'secret123'])
+            ->assertRedirect('/pengajuan/buat');
+    }
+
+    public function test_mahasiswa_with_existing_application_lands_on_dashboard_after_login(): void
+    {
+        $mhs = User::factory()->create([
+            'role' => 'mahasiswa',
+            'password' => bcrypt('secret123'),
+        ]);
+        InternshipApplication::create([
+            'user_id' => $mhs->id,
+            'nomor_pengajuan' => 'SRM-2026-0001',
+            'nama_lengkap' => $mhs->name,
+            'asal_instansi' => 'Universitas Contoh',
+            'tempat_magang' => 'Divisi Contoh',
+            'tanggal_mulai' => '2027-02-01',
+            'tanggal_selesai' => '2027-05-01',
+            'status' => 'menunggu_verifikasi',
+        ]);
+
         $this->post('/login', ['email' => $mhs->email, 'password' => 'secret123'])
             ->assertRedirect('/dashboard');
     }
@@ -49,6 +127,81 @@ class SurmaWorkflowTest extends TestCase
         $this->get('/auth/google')
             ->assertRedirect('/login')
             ->assertSessionHas('warning');
+    }
+
+    private function configureGoogleForTest(): void
+    {
+        config()->set('services.google.client_id', 'test-client-id');
+        config()->set('services.google.client_secret', 'test-client-secret');
+    }
+
+    private function mockGoogleProvider(MockInterface $provider): void
+    {
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
+    }
+
+    private function mockGoogleUser(?string $id, ?string $email): MockInterface
+    {
+        $googleUser = Mockery::mock();
+        $googleUser->shouldReceive('getId')->andReturn($id);
+        $googleUser->shouldReceive('getEmail')->andReturn($email);
+        $googleUser->shouldReceive('getName')->andReturn('Budi Google');
+        $googleUser->shouldReceive('getNickname')->andReturn('budi');
+        $googleUser->shouldReceive('getAvatar')->andReturn('https://example.com/avatar.png');
+
+        return $googleUser;
+    }
+
+    public function test_google_oauth_redirects_to_google_when_configured(): void
+    {
+        $this->configureGoogleForTest();
+
+        $provider = Mockery::mock();
+        $provider->shouldReceive('scopes')
+            ->with(['openid', 'profile', 'email'])
+            ->andReturnSelf();
+        $provider->shouldReceive('redirect')
+            ->andReturn(redirect()->away('https://accounts.google.com/o/oauth2/auth?client_id=test-client-id'));
+        $this->mockGoogleProvider($provider);
+
+        $this->get('/auth/google')
+            ->assertRedirect('https://accounts.google.com/o/oauth2/auth?client_id=test-client-id');
+    }
+
+    public function test_google_oauth_callback_creates_and_logs_in_new_mahasiswa(): void
+    {
+        $this->configureGoogleForTest();
+
+        $provider = Mockery::mock();
+        $provider->shouldReceive('user')
+            ->andReturn($this->mockGoogleUser('google-123', 'budi@example.com'));
+        $this->mockGoogleProvider($provider);
+
+        // Pengguna Google baru (belum ada pengajuan) langsung ke form pengajuan.
+        $this->get('/auth/google/callback')->assertRedirect('/pengajuan/buat');
+
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'email' => 'budi@example.com',
+            'google_id' => 'google-123',
+            'role' => 'mahasiswa',
+        ]);
+    }
+
+    public function test_google_oauth_callback_without_email_fails_gracefully(): void
+    {
+        $this->configureGoogleForTest();
+
+        $provider = Mockery::mock();
+        $provider->shouldReceive('user')
+            ->andReturn($this->mockGoogleUser('google-456', null));
+        $this->mockGoogleProvider($provider);
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect('/login')
+            ->assertSessionHas('error');
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['google_id' => 'google-456']);
     }
 
     public function test_full_internship_flow_with_multiple_documents_interview_followup_and_evaluation(): void
@@ -203,7 +356,10 @@ class SurmaWorkflowTest extends TestCase
             'status' => 'terjadwal',
         ]);
 
-        $this->get('/')
+        // Beranda kini di belakang login; jadwal publik tetap bisa diakses tamu via /jadwal-magang.
+        $this->get('/beranda')->assertRedirect('/login');
+
+        $this->actingAs($mhs)->get('/beranda')
             ->assertOk()
             ->assertSee('Kalender Jadwal Magang')
             ->assertSee('Jadwal Mahasiswa Magang')

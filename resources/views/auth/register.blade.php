@@ -3,23 +3,17 @@
 @section('title', 'Daftar Mahasiswa — Surma')
 
 @section('content')
-<div class="relative flex min-h-screen items-center justify-center px-4 pb-10 pt-16 sm:pt-10">
-    <div class="fixed left-4 right-4 top-4 z-30 flex items-center justify-between">
-        <a href="{{ route('home') }}" class="neo-btn-ghost rounded-full py-2 text-xs">
-            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-            </svg>
-            Kembali ke Beranda
-        </a>
+<div class="relative flex min-h-screen items-center justify-center px-4 py-10">
+    <div class="fixed right-4 top-4 z-30">
         @include('partials.theme-toggle', ['variant' => 'neo', 'compact' => false])
     </div>
     <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-[#2e3248] bg-[#212334] shadow-2xl">
         <div class="neo-banner flex items-center justify-between px-6 py-5">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
+            <a href="{{ route('login') }}" class="flex items-center gap-2.5">
                 @include('partials.brand-logo', ['size' => 'h-9 w-9'])
                 <div class="leading-none">
                     <div class="text-lg font-black italic tracking-tight">
-                        <span class="text-[#facc15]">SUR</span><span class="text-white">MA</span>
+                        SURMA
                     </div>
                     <div class="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-blue-100">Pendaftaran Mahasiswa</div>
                 </div>
@@ -41,12 +35,12 @@
                 Daftar Cepat dengan Google
             </a>
 
-            <form method="POST" action="{{ route('register.post') }}" class="space-y-3.5">
+            <form method="POST" action="{{ route('register.post') }}" class="space-y-3.5" data-loading data-loading-text="Memproses pendaftaran…">
                 @csrf
                 <div class="grid gap-3.5 sm:grid-cols-2">
                     <div class="sm:col-span-2">
                         <label for="name" class="mb-1 block text-xs font-semibold text-slate-300">Nama Lengkap *</label>
-                        <input id="name" type="text" name="name" value="{{ old('name') }}" required class="neo-input">
+                        <input id="name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name" placeholder="Nama sesuai identitas" class="neo-input">
                     </div>
                     <div>
                         <label for="nim" class="mb-1 block text-xs font-semibold text-slate-300">NIM / NIS</label>
@@ -54,7 +48,7 @@
                     </div>
                     <div>
                         <label for="no_hp" class="mb-1 block text-xs font-semibold text-slate-300">No. HP / WhatsApp</label>
-                        <input id="no_hp" type="text" name="no_hp" value="{{ old('no_hp') }}" class="neo-input">
+                        <input id="no_hp" type="tel" name="no_hp" value="{{ old('no_hp') }}" autocomplete="tel" inputmode="tel" placeholder="08xxxxxxxxxx" class="neo-input">
                     </div>
                     <div class="sm:col-span-2">
                         <label for="asal_instansi" class="mb-1 block text-xs font-semibold text-slate-300">Asal Sekolah / Universitas *</label>
@@ -66,18 +60,23 @@
                     </div>
                     <div class="sm:col-span-2">
                         <label for="email" class="mb-1 block text-xs font-semibold text-slate-300">Alamat Email *</label>
-                        <input id="email" type="email" name="email" value="{{ old('email') }}" required class="neo-input">
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" inputmode="email" placeholder="nama@universitas.ac.id" class="neo-input">
+                        @error('email')<p class="mt-1 text-xs font-medium text-rose-400" role="alert">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="password" class="mb-1 block text-xs font-semibold text-slate-300">Kata Sandi *</label>
-                        <input id="password" type="password" name="password" required class="neo-input">
+                        <input id="password" type="password" name="password" required autocomplete="new-password" aria-describedby="password-hint caps-hint" placeholder="Minimal 6 karakter" class="neo-input">
+                        <p id="password-hint" class="mt-1 text-[11px] text-slate-500">Minimal 6 karakter. Gunakan kombinasi huruf &amp; angka.</p>
+                        <p id="caps-hint" data-caps-hint="password" class="mt-1 hidden text-[11px] font-medium text-amber-400" role="status">Caps Lock aktif.</p>
+                        @error('password')<p class="mt-1 text-xs font-medium text-rose-400" role="alert">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="password_confirmation" class="mb-1 block text-xs font-semibold text-slate-300">Konfirmasi Sandi *</label>
-                        <input id="password_confirmation" type="password" name="password_confirmation" required class="neo-input">
+                        <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" placeholder="Ulangi kata sandi" class="neo-input">
                     </div>
                 </div>
-                <button type="submit" class="neo-btn-primary mt-2 w-full py-2.5 text-sm">Daftar Akun Mahasiswa</button>
+                <button type="submit" class="neo-btn-primary mt-2 w-full py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-70"><span data-loading-label>Daftar Akun Mahasiswa</span></button>
+                <p class="text-center text-xs text-slate-500">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-[#7da2ff] hover:underline">Masuk di sini</a></p>
             </form>
         </div>
     </div>

@@ -84,21 +84,14 @@
                     </div>
                 </div>
 
-                <button type="button" onclick="addDocRow()" class="neo-btn-purple shrink-0 py-2 text-xs">
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                    Tambah Dokumen
-                </button>
             </div>
 
             <div class="p-6">
                 <div id="doc-rows" class="space-y-3.5">
                     @php
+                        // Contoh lampiran awal cukup satu; dokumen lain ditambahkan setelah pengajuan bila diminta.
                         $defaultDocs = [
                             ['surat_pengantar', 'Surat Pengantar dari Kampus/SMK/SMA'],
-                            ['surat_persetujuan_magang', 'Surat Persetujuan Magang'],
-                            ['moa', 'MoA dari Instansi'],
                         ];
                     @endphp
 
@@ -111,14 +104,6 @@
                                     </span>
                                     <span class="text-xs font-semibold text-white">Lampiran Dokumen</span>
                                 </div>
-                                <button type="button" onclick="removeDocRow(this)"
-                                        class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300"
-                                        title="Hapus dokumen">
-                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                                    </svg>
-                                    Hapus
-                                </button>
                             </div>
 
                             <div class="grid gap-3.5 md:grid-cols-12">
@@ -158,14 +143,9 @@
                 </div>
 
                 <!-- Summary Footer -->
-                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#2e3248] bg-[#191b28] px-4 py-3 text-xs">
-                    <div class="text-slate-300">
-                        Total lampiran siap diunggah: <span id="doc-count" class="font-bold text-white">3</span> dokumen.
-                        <span class="hidden text-slate-400 sm:inline">Anda tetap dapat menambah dokumen susulan setelah pengajuan dikirim.</span>
-                    </div>
-                    <button type="button" onclick="addDocRow()" class="font-semibold text-[#7da2ff] hover:underline">
-                        + Tambah baris lainnya
-                    </button>
+                <div class="mt-4 rounded-xl border border-[#2e3248] bg-[#191b28] px-4 py-3 text-xs text-slate-300">
+                    Total lampiran: <span class="font-bold text-white">1</span> dokumen untuk pengajuan awal.
+                    <span class="text-slate-400">Dokumen lain (mis. persetujuan magang/MoA) dapat ditambahkan setelah pengajuan terkirim bila diminta admin.</span>
                 </div>
             </div>
         </div>
@@ -179,9 +159,6 @@
 
 @push('scripts')
 <script>
-    let docIndex = 3;
-    const jenisOptionsHtml = `@foreach ($jenisOptions as $val => $label)<option value="{{ $val }}">{{ $label }}</option>@endforeach`;
-
     function formatBytes(bytes) {
         if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + ' MB';
         if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KB';
@@ -218,76 +195,6 @@
         }
     }
 
-    function renumberDocs() {
-        const rows = document.querySelectorAll('.doc-row');
-        rows.forEach((row, i) => {
-            const numEl = row.querySelector('.doc-num');
-            if (numEl) numEl.textContent = String(i + 1).padStart(2, '0');
-        });
-        document.getElementById('doc-count').textContent = rows.length;
-    }
-
-    function addDocRow() {
-        const container = document.getElementById('doc-rows');
-        const idx = docIndex++;
-        const row = document.createElement('div');
-        row.className = 'doc-row rounded-xl border border-[#323650] bg-[#191b28] p-4 transition hover:border-[#464d73]';
-        row.innerHTML = `
-            <div class="mb-3 flex items-center justify-between gap-2 border-b border-[#2a2d42] pb-2.5">
-                <div class="flex items-center gap-2.5">
-                    <span class="doc-num inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#2753c7]/25 font-mono text-[11px] font-bold text-[#93b4ff]">00</span>
-                    <span class="text-xs font-semibold text-white">Lampiran Dokumen</span>
-                </div>
-                <button type="button" onclick="removeDocRow(this)"
-                        class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300"
-                        title="Hapus dokumen">
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                    </svg>
-                    Hapus
-                </button>
-            </div>
-            <div class="grid gap-3.5 md:grid-cols-12">
-                <div class="md:col-span-4">
-                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Jenis Dokumen *</label>
-                    <select name="documents[${idx}][jenis_dokumen]" required class="neo-input py-2 text-xs">
-                        ${jenisOptionsHtml}
-                    </select>
-                </div>
-                <div class="md:col-span-4">
-                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Judul / Nama Dokumen *</label>
-                    <input type="text" name="documents[${idx}][nama_dokumen]" required placeholder="Contoh: Proposal / MoA / Transkrip" class="neo-input py-2 text-xs">
-                </div>
-                <div class="md:col-span-4">
-                    <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Berkas File *</label>
-                    <label class="doc-dropzone flex cursor-pointer items-center gap-2.5 rounded-lg border border-dashed border-[#464d73] bg-[#212334] px-3 py-2 text-xs transition hover:border-[#4f7cff]">
-                        <span class="doc-dz-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#2753c7]/20 text-[#93b4ff]">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
-                            </svg>
-                        </span>
-                        <span class="min-w-0 flex-1">
-                            <span class="doc-dz-name block truncate font-semibold text-slate-200">Pilih file...</span>
-                            <span class="doc-dz-meta block truncate text-[10px] text-slate-400">PDF, DOCX, PNG, SVG (maks. 5 MB)</span>
-                        </span>
-                        <input type="file" name="documents[${idx}][file]" accept=".pdf,.docx,.png,.svg,.doc,.jpg,.jpeg" required
-                               class="sr-only" onchange="handleDocFileChange(this)">
-                    </label>
-                </div>
-            </div>
-        `;
-        container.appendChild(row);
-        renumberDocs();
-    }
-
-    function removeDocRow(btn) {
-        if (document.querySelectorAll('.doc-row').length <= 1) {
-            alert('Minimal harus terdapat 1 dokumen persyaratan.');
-            return;
-        }
-        btn.closest('.doc-row').remove();
-        renumberDocs();
-    }
 </script>
 @endpush
 @endsection

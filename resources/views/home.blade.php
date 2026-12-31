@@ -7,7 +7,7 @@
     <!-- Top Navbar matching NEOSIAK -->
     <header class="sticky top-0 z-30 border-b border-[#2b2e43] bg-[#1b1d2b]/95 backdrop-blur-md">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
+            <a href="{{ route('beranda') }}" class="flex items-center gap-2.5">
                 @include('partials.brand-logo', ['size' => 'h-9 w-9'])
                 <div class="leading-none">
                     <div class="text-lg font-black italic tracking-tight">
@@ -31,14 +31,16 @@
                         <a href="{{ route('dashboard') }}" class="neo-btn-primary">Dasbor Saya</a>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="neo-btn-primary">Login Mahasiswa</a>
-                    <a href="{{ route('admin.login') }}" class="neo-btn-ghost">Login Admin</a>
+                    {{-- Satu pintu masuk utama; portal admin cukup tautan kecil agar tidak membingungkan --}}
+                    <a href="#login-awal" class="neo-btn-primary">Login</a>
+                    <a href="{{ route('admin.login') }}" class="hidden text-xs font-semibold text-slate-400 transition hover:text-white sm:inline-flex">Admin / Staf</a>
                 @endauth
             </nav>
         </div>
     </header>
 
     <main class="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6 pb-20 sm:px-6">
+
         <!-- Hero Banner (NEOSIAK royal blue gradient card + 4 stat tiles) -->
         <div class="neo-card overflow-hidden">
             <div class="neo-banner px-6 py-7 sm:px-8">
@@ -55,12 +57,16 @@
                         </p>
                     </div>
                     <div class="flex shrink-0 flex-col gap-2.5 sm:w-52">
-                        <a href="{{ route('login') }}" class="flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#1e3a8a] shadow-sm transition hover:bg-blue-50">
-                            Portal Mahasiswa &rarr;
-                        </a>
-                        <a href="{{ route('admin.login') }}" class="flex items-center justify-center rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20">
-                            Portal Admin &amp; Staf
-                        </a>
+                        @auth
+                            <a href="{{ auth()->user()->isStaff() ? route('admin.dashboard') : route('dashboard') }}" class="flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#1e3a8a] shadow-sm transition hover:bg-blue-50">
+                                {{ auth()->user()->isStaff() ? 'Panel Admin' : 'Dasbor Saya' }} &rarr;
+                            </a>
+                        @else
+                            {{-- Tamu diarahkan ke form login di bagian paling atas, bukan portal baru --}}
+                            <a href="#login-awal" class="flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#1e3a8a] shadow-sm transition hover:bg-blue-50">
+                                Mulai — Login di Atas &uarr;
+                            </a>
+                        @endauth
                     </div>
                 </div>
             </div>
@@ -186,19 +192,8 @@
                 </div>
             </div>
 
-            <!-- Right Column (4 cols) -->
+            <!-- Right Column (4 cols): login sudah di bagian awal untuk tamu -->
             <div class="space-y-5 lg:col-span-4">
-                <div class="neo-card p-5">
-                    <h2 class="text-sm font-bold text-white">Portal Mahasiswa</h2>
-                    <p class="mt-1 text-xs leading-relaxed text-slate-400">
-                        Login dengan email atau akun Google untuk mengajukan surat magang, mengunggah lebih dari 2 dokumen[Dengan Ketentuan PDF], mengecek jadwal interview dan juga mengecek penilaian kinerja.
-                    </p>
-                    <div class="mt-4 flex flex-col gap-2">
-                        <a href="{{ route('login') }}" class="neo-btn-primary w-full">Login Mahasiswa</a>
-                        <a href="{{ route('register') }}" class="neo-btn-ghost w-full">Daftar Akun Baru</a>
-                    </div>
-                </div>
-
                 <div class="neo-card overflow-hidden">
                     <div class="border-b border-[#2e3248] px-5 py-3.5">
                         <h2 class="text-sm font-bold text-white">Alur Pengajuan Magang</h2>

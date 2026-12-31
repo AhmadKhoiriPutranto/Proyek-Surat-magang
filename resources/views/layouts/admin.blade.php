@@ -18,6 +18,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="tb-body min-h-screen bg-[#f4f6f9] text-slate-800">
+    <a href="#konten-utama" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#206bc4] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">Lewati ke konten utama</a>
     <div class="flex min-h-screen">
         <!-- Mobile Backdrop -->
         <div id="admin-backdrop" class="fixed inset-0 z-30 hidden bg-slate-900/50 lg:hidden" onclick="toggleAdminSidebar()"></div>
@@ -82,7 +83,7 @@
                         <div class="truncate text-[11px] text-slate-400">{{ auth()->user()->roleLabel() }}</div>
                     </div>
                 </div>
-                <form action="{{ route('logout') }}" method="POST">
+                <form action="{{ route('logout') }}" method="POST" data-confirm="Keluar dari panel admin? Anda perlu login kembali sebagai admin/staf.">
                     @csrf
                     <button type="submit" class="w-full rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-rose-600/20 hover:border-rose-400/40 hover:text-rose-200">
                         Keluar Panel
@@ -108,11 +109,11 @@
                     <span class="hidden rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-medium text-slate-700 sm:inline-flex">
                         {{ auth()->user()->roleLabel() }}
                     </span>
-                    <a href="{{ route('home') }}" class="font-medium text-slate-600 hover:text-[#206bc4]">Halaman Depan</a>
+                    <a href="{{ route('beranda') }}" class="font-medium text-slate-600 hover:text-[#206bc4]">Halaman Depan</a>
                 </div>
             </header>
 
-            <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6">
+            <main id="konten-utama" tabindex="-1" class="mx-auto w-full max-w-7xl flex-1 px-4 py-5 outline-none sm:px-6">
                 @include('partials.alerts')
                 @yield('content')
             </main>
